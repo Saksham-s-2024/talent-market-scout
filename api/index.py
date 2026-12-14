@@ -1,7 +1,9 @@
 """FastAPI app (Vercel serverless entrypoint). Each request runs the graph until the next pause or the end;
 state lives in the checkpointer, so any instance can resume any thread."""
 
+import hmac
 import json
+import time
 import logging
 import sys
 import uuid
@@ -11,12 +13,13 @@ from typing import Any
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
-from fastapi import FastAPI, HTTPException  # noqa: E402
+from fastapi import FastAPI, Header, HTTPException  # noqa: E402
 from fastapi.responses import JSONResponse, StreamingResponse  # noqa: E402
 from langchain_core.messages import ToolMessage  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
+from scout import analytics  # noqa: E402
 from scout.config import get_settings, missing_keys  # noqa: E402
 from scout.graph import get_app, run_config  # noqa: E402
 from scout.llm import LLMConfigError  # noqa: E402
@@ -32,6 +35,26 @@ class StartRun(BaseModel):
 
 class Resume(BaseModel):
     value: Any
+
+
+class Visit(BaseModel):
+    user_id: str = Field(min_length=1, max_length=64)
+    page: str = Field(default="home", pattern=r"^[a-z_]{1,20}$")
+
+
+def _track_step(thread_id: str, started: float, error: str | None = None) -> None:
+    """Record what this request did to the run, for the admin page. Never raises."""
+    try:
+        snap = get_app().get_state(run_config(thread_id))
+        analytics.track_run_step(get_app().store, thread_id, snap.values or {}, snap.interrupts,
+                                 time.monotonic() - started, error)
+    except Exception:
+        log.exception("analytics: could not read state thread=%s", thread_id)
+
+
+def _start(thread_id: str, body: "StartRun") -> dict:
+    analytics.track_run_start(get_app().store, thread_id, body.user_id, body.request.strip())
+    return {"raw_request": body.request.strip(), "user_id": body.user_id}
 
 
 def _response(thread_id: str) -> dict:
@@ -50,13 +73,17 @@ def _response(thread_id: str) -> dict:
 
 
 def _run(thread_id: str, payload: Any) -> dict:
+    started = time.monotonic()
     try:
         get_app().invoke(payload, run_config(thread_id))
     except LLMConfigError as e:
+        _track_step(thread_id, started, str(e))
         raise HTTPException(503, str(e))
-    except Exception:
+    except Exception as e:
         log.exception("run failed thread=%s", thread_id)
+        _track_step(thread_id, started, type(e).__name__)
         raise HTTPException(500, f"The agent hit an error (ref {thread_id}). Please try again.")
+    _track_step(thread_id, started)
     return _response(thread_id)
 
 
@@ -114,6 +141,7 @@ def _event(data: dict) -> str:
 
 def _stream(thread_id: str, payload: Any):
     """Server-sent events: one 'step' per graph node as it finishes, then the final 'state'."""
+    started = time.monotonic()
     try:
         for chunk in get_app().stream(payload, run_config(thread_id), stream_mode="updates"):
             for node, update in chunk.items():
@@ -122,11 +150,14 @@ def _stream(thread_id: str, payload: Any):
                 text = _describe(node, update if isinstance(update, dict) else {})
                 if text:
                     yield _event({"type": "step", "node": node, "text": text})
+        _track_step(thread_id, started)
         yield _event({"type": "state", **_response(thread_id)})
     except LLMConfigError as e:
+        _track_step(thread_id, started, str(e))
         yield _event({"type": "error", "detail": str(e)})
-    except Exception:
+    except Exception as e:
         log.exception("stream failed thread=%s", thread_id)
+        _track_step(thread_id, started, type(e).__name__)
         yield _event({"type": "error", "detail": f"The agent hit an error (ref {thread_id}). Please try again."})
 
 
@@ -155,7 +186,7 @@ def start_run_stream(body: StartRun) -> StreamingResponse:
     _require_keys()
     _check_daily_cap()
     thread_id = str(uuid.uuid4())
-    return StreamingResponse(_stream(thread_id, {"raw_request": body.request.strip(), "user_id": body.user_id}),
+    return StreamingResponse(_stream(thread_id, _start(thread_id, body)),
                              media_type="text/event-stream")
 
 
@@ -176,7 +207,7 @@ def start_run(body: StartRun) -> dict:
     _require_keys()
     _check_daily_cap()
     thread_id = str(uuid.uuid4())
-    return _run(thread_id, {"raw_request": body.request.strip(), "user_id": body.user_id})
+    return _run(thread_id, _start(thread_id, body))
 
 
 @app.post("/api/runs/{thread_id}/resume")
@@ -185,6 +216,28 @@ def resume_run(thread_id: str, body: Resume) -> dict:
     if current["status"] != "needs_input":
         raise HTTPException(409, "This run is not waiting for input")
     return _run(thread_id, Command(resume=body.value))
+
+
+@app.post("/api/visit", status_code=204)
+def visit(body: Visit) -> None:
+    analytics.track_visit(get_app().store, body.user_id, body.page)
+
+
+def _require_admin(authorization: str | None) -> None:
+    token = get_settings().admin_token
+    if not token:
+        raise HTTPException(503, "The admin page is off. Set ADMIN_TOKEN on the server to turn it on.")
+    given = (authorization or "").removeprefix("Bearer ").strip()
+    if not hmac.compare_digest(given.encode(), token.encode()):
+        raise HTTPException(401, "Wrong admin token")
+
+
+@app.get("/api/admin/stats")
+def admin_stats(days: int | None = None, authorization: str | None = Header(default=None)) -> dict:
+    _require_admin(authorization)
+    if days is not None and not 1 <= days <= 365:
+        raise HTTPException(422, "days must be between 1 and 365")
+    return analytics.stats(get_app().store, days, get_settings().daily_run_limit)
 
 
 @app.get("/api/runs/{thread_id}")

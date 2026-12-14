@@ -253,6 +253,7 @@
 <script>
 const userId = localStorage.getItem("scout_user") || crypto.randomUUID();
 localStorage.setItem("scout_user", userId);
+fetch("/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: userId, page: "home" }) }).catch(() => {});
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 let threadId = null, started = 0, tick = null, lastData = null;

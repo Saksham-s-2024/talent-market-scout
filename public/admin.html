@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · Talent Market Scout</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #FFF8EC; --paper-2: #F4EAD5; --ink: #1B1B1F; --muted: #5B5A60;
+    --coral: #E8584F; --coral-dark: #C9443C; --blue: #2D5BD7; --navy: #2F3E7A;
+    --green: #2F9E62; --amber: #E99A2C; --grey: #A3A3AD; --grid: #E3D9C4;
+    --line: 2.5px solid var(--ink); --shadow: 5px 5px 0 var(--ink); --shadow-sm: 3px 3px 0 var(--ink); --radius: 4px;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; color: var(--ink); font: 15px/1.5 "Space Grotesk", system-ui, sans-serif;
+    background-color: #E6E0D2;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    padding: 28px 20px 60px;
+  }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .frame { max-width: 1240px; margin: 0 auto; background: var(--paper); border: var(--line); box-shadow: 8px 8px 0 var(--ink); }
+
+  .topbar { display: flex; align-items: center; gap: 20px; padding: 14px 28px; background: var(--paper-2); border-bottom: var(--line); flex-wrap: wrap; }
+  .logo { font: 800 15px/0.95 "Unbounded", sans-serif; color: var(--blue); text-decoration: none; }
+  .logo span { display: block; }
+  .crumb { font: 700 13px "Space Mono", monospace; text-transform: uppercase; }
+  .crumb b { color: var(--coral); }
+  .spacer { flex: 1; }
+  .pill { display: inline-flex; align-items: center; gap: 8px; font: 700 12px "Space Mono", monospace; border: 2px solid var(--ink); padding: 4px 10px; background: var(--paper); box-shadow: 2px 2px 0 var(--ink); text-transform: uppercase; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); border: 1.5px solid var(--ink); }
+  .pill.busy .dot { background: var(--amber); animation: blink 1s steps(2) infinite; }
+  .pill.bad .dot { background: var(--coral); }
+  @keyframes blink { 50% { opacity: .25; } }
+
+  button, .btn { font: 700 14px "Space Grotesk", sans-serif; color: var(--ink); background: #fff; border: var(--line); border-radius: var(--radius); padding: 8px 14px; box-shadow: var(--shadow-sm); cursor: pointer; }
+  button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
+  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+  button.primary { background: var(--coral); color: #fff; }
+  input { font: 500 15px "Space Grotesk", sans-serif; border: var(--line); border-radius: var(--radius); padding: 11px 13px; box-shadow: var(--shadow-sm); background: #fff; width: 100%; }
+
+  main { padding: 26px 28px 34px; }
+  h1 { font: 700 30px/1.1 "Unbounded", sans-serif; margin: 0; }
+  h1 em { font-style: normal; color: var(--coral); }
+  h2 { font: 700 16px/1.2 "Unbounded", sans-serif; margin: 0; }
+  .sub { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+
+  .filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 22px 0 22px; }
+  .seg { display: inline-flex; border: var(--line); box-shadow: var(--shadow-sm); border-radius: var(--radius); overflow: hidden; }
+  .seg button { border: 0; border-right: 2px solid var(--ink); box-shadow: none; border-radius: 0; padding: 8px 14px; background: #fff; }
+  .seg button:last-child { border-right: 0; }
+  .seg button:hover { transform: none; box-shadow: none; background: var(--paper-2); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .meta { font: 400 12px "Space Mono", monospace; color: var(--muted); }
+  label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; }
+  label.chk input { width: auto; box-shadow: none; }
+
+  .card { background: #fff; border: var(--line); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
+  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
+  .card-head .meta { text-align: right; }
+
+  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .kpi { background: #fff; border: var(--line); box-shadow: var(--shadow-sm); padding: 14px 16px; }
+  .kpi .k { font: 700 11px "Space Mono", monospace; text-transform: uppercase; color: var(--muted); }
+  .kpi .v { font: 800 30px/1.1 "Unbounded", sans-serif; margin: 6px 0 2px; }
+  .kpi .s { font-size: 13px; color: var(--muted); }
+  .meter { height: 12px; border: 2px solid var(--ink); background: var(--paper); margin-top: 8px; }
+  .meter > div { height: 100%; background: var(--blue); }
+  .meter.hot > div { background: var(--coral); }
+
+  .grid2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
+  .grid2b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
+
+  .legend { display: flex; gap: 16px; font-size: 13px; font-weight: 600; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; }
+  .legend i { width: 12px; height: 12px; border: 1.5px solid var(--ink); display: inline-block; }
+
+  svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
+  svg.chart text { font: 400 11px "Space Mono", monospace; fill: var(--muted); }
+  svg.chart .bar { cursor: default; }
+  svg.chart .hit:hover + .bar, svg.chart .bar:hover { filter: brightness(1.12); }
+  svg.chart .hit { fill: transparent; }
+  svg.chart .hit:focus { outline: none; }
+  svg.chart .hit:focus + .bar { stroke: var(--ink); stroke-width: 2; }
+
+  .hbars { display: grid; gap: 9px; }
+  .hrow { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 4px 10px; align-items: center; font-size: 14px; }
+  .hrow .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
+  .hrow .num { font: 700 13px "Space Mono", monospace; text-align: right; grid-row: span 2; }
+  .hrow .track { height: 12px; background: var(--paper); border: 2px solid var(--ink); }
+  .hrow .fill { height: 100%; background: var(--blue); border-right: 2px solid var(--ink); }
+  .hrow .fill.zero { border-right: 0; }
+  .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
+
+  .tag { display: inline-block; font: 700 11px "Space Grotesk"; padding: 2px 8px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
+  .t-done, .t-Favourable { background: var(--green); color: #fff; }
+  .t-Competitive, .t-needs_input { background: var(--amber); color: var(--ink); }
+  .t-Hard-to-fill, .t-error { background: var(--coral); color: #fff; }
+  .t-running { background: var(--paper-2); }
+
+  .tablewrap { overflow-x: auto; border: var(--line); box-shadow: var(--shadow); background: #fff; }
+  table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
+  th, td { border-bottom: 2px solid var(--paper-2); padding: 9px 12px; text-align: left; vertical-align: top; }
+  th { background: var(--paper-2); font: 700 11px "Space Mono", monospace; text-transform: uppercase; border-bottom: var(--line); position: sticky; top: 0; white-space: nowrap; }
+  td.num { font-family: "Space Mono", monospace; text-align: right; white-space: nowrap; }
+  td .small { color: var(--muted); font-size: 12px; }
+  tbody tr:hover { background: #FFFBF3; }
+  details.tbl summary { cursor: pointer; font-weight: 700; font-size: 13px; margin-top: 10px; }
+  details.tbl table { margin-top: 8px; border: 2px solid var(--ink); }
+
+  #tip { position: fixed; pointer-events: none; z-index: 50; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--coral); padding: 8px 11px; font-size: 13px; display: none; min-width: 120px; }
+  #tip .t { font: 700 11px "Space Mono", monospace; text-transform: uppercase; opacity: .75; margin-bottom: 3px; }
+  #tip .r { display: flex; align-items: center; gap: 8px; }
+  #tip .r b { font: 700 15px "Space Grotesk"; }
+  #tip .r i { width: 12px; height: 3px; display: inline-block; }
+
+  .login { max-width: 440px; margin: 70px auto; }
+  .login p { color: var(--muted); }
+  .err { color: var(--coral-dark); font-weight: 700; margin-top: 10px; min-height: 1.4em; }
+  .loading { opacity: .5; transition: opacity .2s; }
+
+  @media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2, .grid3, .grid2b { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div class="frame">
+  <header class="topbar">
+    <a class="logo" href="/"><span>Talent</span><span>Scout</span></a>
+    <span class="crumb">/ <b>Admin</b> · activity monitor</span>
+    <span class="spacer"></span>
+    <span id="status" class="pill" role="status"><span class="dot"></span><span id="statusText">Locked</span></span>
+    <button id="signout" hidden>Sign out</button>
+  </header>
+
+  <section id="login" class="login card" hidden>
+    <h2>Admin sign-in</h2>
+    <p>Enter the <code>ADMIN_TOKEN</code> set on the server. It's kept only in this browser tab.</p>
+    <form id="loginForm">
+      <label class="sr-only" for="token">Admin token</label>
+      <input id="token" type="password" autocomplete="current-password" placeholder="Admin token" required>
+      <div style="margin-top:14px"><button class="primary" type="submit">Unlock dashboard</button></div>
+      <div id="loginErr" class="err" role="alert"></div>
+    </form>
+  </section>
+
+  <main id="dash" hidden>
+    <h1>Who's using <em>Scout</em>, and for what</h1>
+    <p class="sub">Anonymous browser ids only: no names, no IP addresses. Times are UTC.</p>
+
+    <div class="filters">
+      <div class="seg" role="group" aria-label="Date range">
+        <button data-days="1">Today</button><button data-days="7" aria-pressed="true">7 days</button>
+        <button data-days="30">30 days</button><button data-days="90">90 days</button><button data-days="">All time</button>
+      </div>
+      <button id="refresh">Refresh</button>
+      <label class="chk"><input id="auto" type="checkbox" checked> Auto-refresh every 60 s</label>
+      <span class="spacer"></span>
+      <span id="updated" class="meta"></span>
+    </div>
+
+    <div id="content">
+      <div class="kpis" id="kpis"></div>
+
+      <div class="grid2">
+        <div class="card">
+          <div class="card-head"><h2>Daily activity</h2>
+            <div class="legend" id="dailyLegend"></div></div>
+          <div id="daily"></div>
+          <details class="tbl"><summary>View as table</summary><div id="dailyTable"></div></details>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Run journey</h2><span class="meta">share of runs started</span></div>
+          <div id="funnel" class="hbars"></div>
+        </div>
+      </div>
+
+      <div class="grid2b">
+        <div class="card">
+          <div class="card-head"><h2>Runs by hour</h2><span class="meta">UTC</span></div>
+          <div id="hours"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Hiring outlook given</h2><span class="meta">completed briefs</span></div>
+          <div id="outlooks" class="hbars"></div>
+        </div>
+      </div>
+
+      <div class="grid3">
+        <div class="card"><div class="card-head"><h2>Top roles</h2></div><div id="roles" class="hbars"></div></div>
+        <div class="card"><div class="card-head"><h2>Top locations</h2></div><div id="locations" class="hbars"></div></div>
+        <div class="card"><div class="card-head"><h2>Countries</h2><span class="meta">Adzuna market</span></div><div id="countries" class="hbars"></div></div>
+      </div>
+
+      <div class="card-head" style="margin-top:6px"><h2>Recent runs</h2><span><span class="meta" id="recentMeta"></span> <button id="more" hidden>Show all</button></span></div>
+      <div class="tablewrap"><table>
+        <thead><tr><th>Started</th><th>Request</th><th>Parsed as</th><th>Status</th><th>Qs</th><th>Plan</th>
+          <th>Postings</th><th>Outlook</th><th>Agent time</th><th>Visitor</th></tr></thead>
+        <tbody id="recent"></tbody>
+      </table></div>
+    </div>
+  </main>
+</div>
+<div id="tip" role="tooltip"></div>
+
+<script>
+const $ = (id) => document.getElementById(id);
+const SVG = "http://www.w3.org/2000/svg";
+const COLORS = { runs: "#2D5BD7", visitors: "#E8584F" };
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (n) => (n ?? 0).toLocaleString("en-US");
+let days = 7, timer = null, busy = false, showAll = false, last = null;
+
+/* ---------- auth ---------- */
+const token = () => sessionStorage.getItem("scout_admin") || "";
+function setStatus(kind, text) { $("status").className = "pill " + kind; $("statusText").textContent = text; }
+function lock(msg) {
+  sessionStorage.removeItem("scout_admin");
+  $("dash").hidden = true; $("signout").hidden = true; $("login").hidden = false;
+  $("loginErr").textContent = msg || ""; setStatus("bad", "Locked"); clearInterval(timer);
+  $("token").focus();
+}
+$("loginForm").addEventListener("submit", (e) => {
+  e.preventDefault(); sessionStorage.setItem("scout_admin", $("token").value.trim()); $("token").value = ""; load(true);
+});
+$("signout").addEventListener("click", () => lock());
+
+/* ---------- data ---------- */
+async function load(first) {
+  if (busy) return; busy = true;
+  setStatus("busy", "Loading"); $("content").classList.add("loading");
+  try {
+    const res = await fetch(`/api/admin/stats${days ? `?days=${days}` : ""}`, { headers: { Authorization: `Bearer ${token()}` } });
+    if (res.status === 401) return lock("That token isn't right.");
+    const data = await res.json().catch(() => ({}));
+    if (!res.ok) { if (first) return lock(data.detail || res.statusText); throw new Error(data.detail || res.statusText); }
+    $("login").hidden = true; $("dash").hidden = false; $("signout").hidden = false;
+    last = data; render(data); setStatus("", "Live");
+    $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
+    schedule();
+  } catch (e) { setStatus("bad", "Error"); $("updated").textContent = "Couldn't refresh: " + e.message; }
+  finally { busy = false; $("content").classList.remove("loading"); }
+}
+function schedule() { clearInterval(timer); if ($("auto").checked) timer = setInterval(() => load(false), 60000); }
+$("auto").addEventListener("change", schedule);
+$("more").addEventListener("click", () => { showAll = !showAll; if (last) render(last); });
+$("refresh").addEventListener("click", () => load(false));
+document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
+  document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  days = b.dataset.days ? Number(b.dataset.days) : null; load(false);
+}));
+
+/* ---------- tooltip ---------- */
+const tip = $("tip");
+function showTip(evt, title, rows) {
+  tip.replaceChildren();
+  const t = document.createElement("div"); t.className = "t"; t.textContent = title; tip.append(t);
+  for (const [label, value, color] of rows) {
+    const r = document.createElement("div"); r.className = "r";
+    if (color) { const i = document.createElement("i"); i.style.background = color; r.append(i); }
+    const b = document.createElement("b"); b.textContent = value; r.append(b);
+    const s = document.createElement("span"); s.textContent = label; r.append(s);
+    tip.append(r);
+  }
+  tip.style.display = "block";
+  const box = evt.target.getBoundingClientRect ? evt.target.getBoundingClientRect() : null;
+  const x = evt.clientX ?? (box.left + box.width / 2), y = evt.clientY ?? box.top;
+  const w = tip.offsetWidth;
+  tip.style.left = Math.min(window.innerWidth - w - 12, x + 14) + "px";
+  tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + "px";
+}
+const hideTip = () => (tip.style.display = "none");
+
+/* ---------- svg helpers ---------- */
+function el(name, attrs = {}, parent) {
+  const n = document.createElementNS(SVG, name);
+  for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
+  if (parent) parent.append(n);
+  return n;
+}
+function topRounded(x, y, w, h, r) {   // a bar with rounded data-end, square on the baseline
+  if (h <= 0) return "";
+  r = Math.min(r, w / 2, h);
+  return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
+}
+function niceMax(v) { if (v <= 20) return Math.max(4, Math.ceil(v / 4) * 4);   // whole-number ticks for small counts
+   const p = 10 ** Math.floor(Math.log10(v)); const m = v / p; return (m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+
+/* Grouped / single column chart. series: [{key,label,color}] */
+function columns(container, rows, { series, x, xLabel, title, height = 240, every = 1 }) {
+  container.replaceChildren();
+  const W = 720, H = height, m = { t: 10, r: 6, b: 28, l: 34 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": title }, container);
+  const max = niceMax(Math.max(1, ...rows.flatMap((r) => series.map((s) => r[s.key]))));
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  for (let i = 0; i <= 4; i++) {
+    const v = (max / 4) * i, y = m.t + ph - (v / max) * ph;
+    el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: i ? "#E3D9C4" : "#1B1B1F", "stroke-width": i ? 1 : 2 }, svg);
+    const t = el("text", { x: m.l - 6, y: y + 4, "text-anchor": "end" }, svg); t.textContent = fmt(v);
+  }
+  const band = pw / rows.length, gap = 2, inner = Math.max(2, band * 0.72), bw = Math.max(1.5, (inner - gap * (series.length - 1)) / series.length);
+  rows.forEach((row, i) => {
+    const x0 = m.l + band * i + (band - inner) / 2;
+    const g = el("g", {}, svg);
+    const hit = el("rect", { class: "hit", x: m.l + band * i, y: m.t, width: band, height: ph, tabindex: 0,
+      "aria-label": `${xLabel(row)}: ` + series.map((s) => `${s.label} ${row[s.key]}`).join(", ") }, g);
+    series.forEach((s, j) => {
+      const h = (row[s.key] / max) * ph;
+      el("path", { class: "bar", d: topRounded(x0 + j * (bw + gap), m.t + ph - h, bw, h, 4), fill: s.color }, g);
+    });
+    const tipRows = () => series.map((s) => [s.label, fmt(row[s.key]), series.length > 1 ? s.color : null]);
+    hit.addEventListener("pointermove", (e) => showTip(e, xLabel(row), tipRows()));
+    hit.addEventListener("pointerleave", hideTip);
+    hit.addEventListener("focus", (e) => { const b = hit.getBoundingClientRect(); showTip({ clientX: b.left + b.width / 2, clientY: b.top + 30, target: hit }, xLabel(row), tipRows()); });
+    hit.addEventListener("blur", hideTip);
+    if ((rows.length - 1 - i) % every === 0) {   // anchor labels on the latest bar so they never collide
+      const t = el("text", { x: m.l + band * i + band / 2, y: H - 8, "text-anchor": "middle" }, svg); t.textContent = x(row);
+    }
+  });
+}
+
+/* Horizontal bar list (HTML). color can be a function of the row. */
+function hbars(container, rows, { color = () => "#2D5BD7", total, suffix = "" } = {}) {
+  container.replaceChildren();
+  if (!rows.length || rows.every((r) => !r.count)) { const p = document.createElement("div"); p.className = "empty"; p.textContent = "No data in this range yet."; container.append(p); return; }
+  const max = Math.max(...rows.map((r) => r.count), 1);
+  for (const r of rows) {
+    const row = document.createElement("div"); row.className = "hrow"; row.tabIndex = 0;
+    const lbl = document.createElement("div"); lbl.className = "lbl"; lbl.textContent = r.label; lbl.title = r.label;
+    const num = document.createElement("div"); num.className = "num"; num.textContent = fmt(r.count);
+    const track = document.createElement("div"); track.className = "track";
+    const fill = document.createElement("div"); fill.className = "fill" + (r.count ? "" : " zero");
+    fill.style.width = (r.count / max) * 100 + "%"; fill.style.background = color(r); track.append(fill);
+    row.append(lbl, num, track);
+    const share = total ? ` · ${Math.round((r.count / total) * 100)}%${suffix}` : "";
+    const show = (e) => showTip(e, r.label, [["", fmt(r.count) + share, null]]);
+    row.addEventListener("pointermove", show); row.addEventListener("pointerleave", hideTip);
+    row.addEventListener("focus", (e) => { const b = row.getBoundingClientRect(); show({ clientX: b.right - 60, clientY: b.top + 10, target: row }); });
+    row.addEventListener("blur", hideTip);
+    container.append(row);
+  }
+}
+
+/* ---------- render ---------- */
+const secs = (s) => s == null ? "–" : s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} m ${Math.round(s % 60)} s`;
+const pct = (v) => v == null ? "–" : Math.round(v * 100) + "%";
+const shortDay = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const when = (iso) => iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) : "–";
+
+function render(d) {
+  const k = d.kpis;
+  const capPct = k.daily_limit ? Math.min(100, (k.runs_today / k.daily_limit) * 100) : 0;
+  const tiles = [
+    ["Visitors", fmt(k.visitors), `${fmt(k.returning_visitors)} came back on another day`],
+    ["Page views", fmt(k.page_views), "loads of the main page"],
+    ["Runs started", fmt(k.runs), `by ${fmt(k.users_who_ran)} visitor${k.users_who_ran === 1 ? "" : "s"}`],
+    ["Briefs delivered", fmt(k.completed), `${pct(k.completion_rate)} of runs started`],
+    ["Left at a pause", fmt(k.abandoned), "never answered the questions or the plan"],
+    ["Errors", fmt(k.errors), "runs that ended in an error"],
+    ["Median agent time", secs(k.median_agent_seconds), `compute only, excludes time spent waiting on the user · avg ${k.avg_relevant_postings ?? "–"} relevant postings`],
+  ];
+  const cap = k.daily_limit
+    ? `<div class="kpi"><div class="k">Today vs daily cap</div><div class="v">${fmt(k.runs_today)}<span style="font-size:16px"> / ${fmt(k.daily_limit)}</span></div>
+       <div class="meter ${capPct >= 80 ? "hot" : ""}"><div style="width:${capPct}%"></div></div><div class="s">resets 00:00 UTC</div></div>`
+    : `<div class="kpi"><div class="k">Daily cap</div><div class="v">Off</div><div class="s">DAILY_RUN_LIMIT = 0</div></div>`;
+  $("kpis").innerHTML = tiles.map(([kk, v, s]) => `<div class="kpi"><div class="k">${esc(kk)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join("") + cap;
+
+  const series = [{ key: "runs", label: "Runs", color: COLORS.runs }, { key: "visitors", label: "Visitors", color: COLORS.visitors }];
+  $("dailyLegend").innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join("");
+  columns($("daily"), d.daily, { series, x: (r) => shortDay(r.day), xLabel: (r) => shortDay(r.day), title: "Runs and visitors per day",
+    every: Math.ceil(d.daily.length / 8) });
+  $("dailyTable").innerHTML = `<table><thead><tr><th>Day</th><th>Visitors</th><th>Runs</th><th>Completed</th></tr></thead><tbody>${
+    d.daily.slice().reverse().map((r) => `<tr><td>${esc(shortDay(r.day))}</td><td class="num">${r.visitors}</td><td class="num">${r.runs}</td><td class="num">${r.completed}</td></tr>`).join("")}</tbody></table>`;
+
+  hbars($("funnel"), d.funnel, { total: d.funnel[0].count, suffix: " of runs" });
+  columns($("hours"), d.hours, { series: [{ key: "runs", label: "Runs", color: COLORS.runs }], x: (r) => String(r.hour).padStart(2, "0"),
+    xLabel: (r) => `${String(r.hour).padStart(2, "0")}:00–${String(r.hour).padStart(2, "0")}:59 UTC`, title: "Runs by hour of day", height: 200, every: 3 });
+  const oc = { Favourable: "#2F9E62", Competitive: "#E99A2C", "Hard to fill": "#E8584F" };
+  hbars($("outlooks"), d.outlooks, { color: (r) => oc[r.label], total: d.outlooks.reduce((a, r) => a + r.count, 0), suffix: " of briefs" });
+  const nRuns = d.kpis.runs;
+  hbars($("roles"), d.top_roles, { total: nRuns, suffix: " of runs" });
+  hbars($("locations"), d.top_locations, { total: nRuns, suffix: " of runs" });
+  hbars($("countries"), d.top_countries, { total: nRuns, suffix: " of runs" });
+
+  const rows = showAll ? d.recent : d.recent.slice(0, 15);
+  $("recentMeta").textContent = d.recent.length ? `showing ${rows.length} of the latest ${d.recent.length}` : "";
+  $("more").hidden = d.recent.length <= 15; $("more").textContent = showAll ? "Show fewer" : "Show all";
+  $("recent").innerHTML = rows.length ? rows.map((r) => {
+    const status = r.status === "needs_input" ? `waiting: ${r.waiting_for === "clarify" ? "questions" : "plan"}` : r.status;
+    const parsed = r.role ? `${esc(r.role)}<div class="small">${esc(r.location || "whole country")}${r.country ? " · " + esc(r.country) : ""}</div>` : "–";
+    return `<tr><td class="num">${esc(when(r.started_at))}</td>
+      <td>${esc(r.request)}${r.error ? `<div class="small">error: ${esc(r.error)}</div>` : ""}</td>
+      <td>${parsed}</td>
+      <td><span class="tag t-${esc(r.status)}">${esc(status)}</span></td>
+      <td class="num">${r.questions_asked ?? 0}</td>
+      <td>${r.plan_edited == null ? "–" : r.plan_edited ? "edited" : "approved"}</td>
+      <td class="num">${r.relevant_postings ?? "–"}${r.retries ? `<div class="small">${r.retries} broaden</div>` : ""}</td>
+      <td>${r.outlook ? `<span class="tag t-${esc(r.outlook.replace(/ /g, "-"))}">${esc(r.outlook)}</span>` : "–"}</td>
+      <td class="num">${esc(secs(r.agent_seconds))}</td>
+      <td class="num" title="${esc(r.user_id)}">${esc((r.user_id || "").slice(0, 6))}</td></tr>`;
+  }).join("") : `<tr><td colspan="10" class="empty">No runs in this range yet.</td></tr>`;
+}
+
+/* ---------- boot ---------- */
+token() ? load(true) : lock();
+</script>
+</body>
+</html>
