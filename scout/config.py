@@ -13,6 +13,11 @@ ADZUNA_COUNTRIES: dict[str, str] = {
     "za": "ZAR",
 }
 
+CURRENCY_SYMBOLS: dict[str, str] = {
+    "GBP": "£", "USD": "$", "INR": "₹", "EUR": "€", "AUD": "A$", "CAD": "C$", "NZD": "NZ$",
+    "SGD": "S$", "CHF": "CHF ", "BRL": "R$", "MXN": "MX$", "PLN": "zł ", "ZAR": "R",
+}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_file=".env", extra="ignore", env_ignore_empty=True)
