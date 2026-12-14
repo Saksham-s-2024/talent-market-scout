@@ -48,3 +48,10 @@ load_dotenv(override=False)
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def missing_keys() -> list[str]:
+    """Required settings that are empty, so the CLI/API can say so plainly instead of failing mid-run."""
+    s = get_settings()
+    required = {"GOOGLE_API_KEY": s.google_api_key, "ADZUNA_APP_ID": s.adzuna_app_id, "ADZUNA_APP_KEY": s.adzuna_app_key}
+    return [name for name, value in required.items() if not value]
