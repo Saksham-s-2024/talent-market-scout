@@ -50,6 +50,7 @@ If an answer is still vague, the agent asks once more, then proceeds with assump
 - **Pay data is thin, and period detection is a heuristic.** In Bangalore, only 3 of 54 postings disclose pay, so no band is given. Hourly and monthly pay is detected by thresholds and text cues. There is no currency conversion.
 - **The outlook sees demand, not supply.** The rule: under 10 postings after broadening means *Hard to fill*, 15 or more employers means *Competitive*, otherwise *Favourable*. Talent scarcity is inferred, not measured.
 - **Numbers in the prose aren't verified.** Tags, counts and the band are set by code, but the sentences are LLM-written and could misquote a metric.
+- **Coverage is limited to Adzuna's 19 countries.** A request elsewhere (e.g. Tokyo) is asked about, then reported as a coverage gap with no fetching, never as a market finding.
 - **Judgement calls can be wrong.** The relevance and ambiguity calls come from the LLM. The title-only search misses unusual titles. The `created` date may be a repost date.
 - **The Gemini free tier returned frequent 503 and 429 errors.** The agent waits and retries, then switches to the fallback model, and for analysis finally falls back to keyword matching, which lowers skill quality. Every fallback is listed in the run notes, and runs don't crash.
 

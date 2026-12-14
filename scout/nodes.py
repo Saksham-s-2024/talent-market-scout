@@ -1,6 +1,7 @@
 """Graph nodes and routers. Routers are pure functions of state; nodes return partial state updates."""
 
 import logging
+import re
 import uuid
 from datetime import datetime, timezone
 from typing import Any
@@ -13,7 +14,7 @@ from scout import cache, prompts
 from scout.adzuna import search_jobs
 from scout.analysis import (canonical_skill, compute_metrics, confidence_for, dedupe, keyword_skills,
                             salary_consistent)
-from scout.config import ADZUNA_COUNTRIES, get_settings
+from scout.config import ADZUNA_COUNTRIES, CURRENCY_SYMBOLS, get_settings
 from scout.llm import LLMError, models, raise_if_auth_error, short_error, structured_call
 from scout.render import render_markdown
 from scout.schemas import (QA, BatchExtraction, BriefDraft, ClarityCheck, HiringOutlook, HiringRequest, Insight,
@@ -139,9 +140,17 @@ def approve_plan(state: ScoutState) -> dict:
 
 # ======================= 4. fetch (tool calling) =======================
 
+def _covered(state: ScoutState) -> bool:
+    return state["search_plan"].country in ADZUNA_COUNTRIES
+
+
 def fetch_agent(state: ScoutState) -> dict:
     """The model decides which search_jobs calls to make for the current plan."""
     s = get_settings()
+    if not _covered(state):  # nothing can be fetched; don't spend calls finding that out
+        c = state["search_plan"].country or "unknown"
+        return {"messages": [AIMessage(f"Country '{c}' is not covered by Adzuna; nothing to fetch.")],
+                "errors": [f"Adzuna has no data for country '{c}', so no postings could be fetched."]}
     used = state.get("round_tool_calls", 0)
     remaining = s.max_tool_calls_per_round - used
     if remaining <= 0:
@@ -186,6 +195,8 @@ def route_enough(state: ScoutState):
     """Decision 2: broaden and fetch again (at most twice), or fan out to parallel analysis."""
     s = get_settings()
     postings = list(state["postings"].values())
+    if not _covered(state):  # broadening cannot fix an uncovered country
+        return "compute_metrics"
     if len(postings) < s.min_postings and state.get("retry_count", 0) < s.max_retries:
         return "broaden_search"
     if not postings:
@@ -211,10 +222,12 @@ def broaden_search(state: ScoutState) -> dict:
         out["errors"] = [f"Broadened plan by rule (model unavailable): {e}"]
     if new.country not in ADZUNA_COUNTRIES:
         new.country = plan.country
+    if new.location.strip().lower() == new.country:  # "IN" is not a place name; "" means the whole country
+        new.location = ""
     out.update({
         "search_plan": new, "retry_count": attempt, "round_tool_calls": 0,
         "assumptions": [f"Only {n} postings found; broadened the search (retry {attempt}): titles "
-                        f"{new.title_variants}, location '{new.location or new.country.upper()}', last {new.max_days_old} days."],
+                        f"{new.title_variants}, location '{new.location or 'all of ' + new.country.upper()}', last {new.max_days_old} days."],
         "messages": [HumanMessage(f"Only {n} unique postings so far, which is too few. "
                                   f"New broader plan: {new.model_dump_json()}\nFetch postings for it now.")],
     })
@@ -261,7 +274,11 @@ def compute_metrics_node(state: ScoutState) -> dict:
     metrics = compute_metrics(state["postings"], state.get("batch_results", []), plan.country,
                               req.pay_period or "annual", state.get("retry_count", 0))
     n = metrics.relevant_postings
-    if n == 0:
+    if not _covered(state):
+        metrics.outlook = "Hard to fill"
+        metrics.outlook_drivers = ["no data: the jobs source does not cover this country"]
+        metrics.notes.append(f"Adzuna does not cover country '{plan.country}', so no market evidence exists for this request.")
+    elif n == 0:
         metrics.notes.append("No relevant postings were found, so there is no evidence for this market.")
     elif n < s.min_postings:
         metrics.notes.append(f"Only {n} relevant postings after {state.get('retry_count', 0)} broadened search(es); "
@@ -293,6 +310,29 @@ def _template_draft(m: MarketMetrics, req: HiringRequest) -> BriefDraft:
                       outlook_reason="; ".join(m.outlook_drivers))
 
 
+def _no_evidence_draft(state: ScoutState) -> BriefDraft:
+    """Zero relevant postings: a short, plain brief written in code. Nothing to ask the model to describe."""
+    req, plan, retries = state["clarity"].request, state["search_plan"], state.get("retry_count", 0)
+    where = req.location or plan.country.upper()
+    if not _covered(state):
+        covered = ", ".join(c.upper() for c in ADZUNA_COUNTRIES)
+        return BriefDraft(
+            summary=f"No brief could be built for {req.role} in {where}: the jobs data source (Adzuna) does not cover "
+                    f"this country, so no postings were fetched. Covered countries: {covered}.",
+            insights=[InsightDraft(dimension="demand", finding="No postings could be fetched: this country is not covered "
+                                   "by the jobs data source. This says nothing about the real market.")],
+            suggested_job_title=req.role,
+            outlook_reason="Not assessed from data: the country is not covered. The label is a placeholder, not a finding.")
+    return BriefDraft(
+        summary=f"No relevant postings for {req.role} in {where} were found, even after broadening the search "
+                f"{retries} time(s) across titles, time window and area. There is no market evidence to report.",
+        insights=[InsightDraft(dimension="demand", finding=f"0 relevant postings found after {retries} broadened "
+                               f"search(es), up to the last {plan.max_days_old} days.")],
+        suggested_job_title=req.role,
+        outlook_reason="No postings even after broadening points to a niche role with a small talent pool; "
+                       "treat this as directional only.")
+
+
 def _ground(drafts: list[InsightDraft], m: MarketMetrics) -> list[Insight]:
     """Confidence and posting counts are set by code from the metrics, never by the model."""
     skills = {s.name.lower(): s.count for s in m.top_skills}
@@ -317,15 +357,27 @@ def _ground(drafts: list[InsightDraft], m: MarketMetrics) -> list[Insight]:
 
 def write_brief(state: ScoutState) -> dict:
     m, req = state["metrics"], state["clarity"].request
-    msgs = [SystemMessage(prompts.BRIEF_SYSTEM),
-            HumanMessage(f"Role: {req.role}\nLocation: {req.location or req.country}\n"
-                         f"Hiring outlook label (fixed): {m.outlook}\nMetrics: {m.model_dump_json()}")]
+    symbol = CURRENCY_SYMBOLS.get(m.salary.currency, m.salary.currency + " ")
     errors: list[str] = []
-    try:
-        draft = structured_call(BriefDraft, msgs, temperature=0.2)
-    except LLMError as e:
-        draft = _template_draft(m, req)
-        errors.append(f"Brief text built from a template (model unavailable): {e}")
+    if m.relevant_postings == 0:
+        draft = _no_evidence_draft(state)
+    else:
+        msgs = [SystemMessage(prompts.BRIEF_SYSTEM),
+                HumanMessage(f"Role: {req.role}\nLocation: {req.location or req.country}\n"
+                             f"Write every money amount with the {symbol.strip()} symbol, e.g. {symbol.strip()}82,500.\n"
+                             f"Hiring outlook label (fixed): {m.outlook}\nMetrics: {m.model_dump_json()}")]
+        try:
+            draft = structured_call(BriefDraft, msgs)
+        except LLMError as e:
+            draft = _template_draft(m, req)
+            errors.append(f"Brief text built from a template (model unavailable): {e}")
+
+    def fix(text: str) -> str:
+        return re.sub(r"#(?=\d)", symbol.strip(), text)  # models sometimes write "#82,500" for £82,500
+
+    draft.summary = fix(draft.summary)
+    for d in draft.insights:
+        d.finding = fix(d.finding)
     insights = _ground(draft.insights, m) or _ground(_template_draft(m, req).insights, m)
 
     sal = m.salary
