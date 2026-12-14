@@ -14,6 +14,8 @@ edit the search plan before fetching. It then fetches real postings from the **A
 analyses them in parallel batches, and writes a structured brief. Every insight in the brief has a confidence tag
 and the number of postings behind it.
 
+**Write-up:** [WRITEUP.md](WRITEUP.md), covering architecture, human-in-the-loop, failure modes and what's next.
+
 ## How it works
 
 ```mermaid
@@ -46,9 +48,9 @@ graph TD
 | Tool calling | `scout/adzuna.py`: `@tool search_jobs`, bound with `bind_tools` in `nodes.fetch_agent`; the model picks titles and pages |
 | Structured output | `scout/schemas.py`: Pydantic models via `with_structured_output`; final `MarketBrief` |
 | Second pause (approve/edit plan) | `nodes.approve_plan` |
-| Parallel batches with `Send` | `nodes.route_enough` → `analyse_batch` (50 postings per batch) |
+| Parallel batches with `Send` | `nodes.route_enough` → `analyse_batch` (100 postings per batch) |
 | Retries / fallback model | `scout/llm.py`: retry with the validation error fed back, Gemini primary → fallback model |
-| Long-term memory (`Store`) | `nodes.intake` / `nodes.finalize`: remembers currency and pay period per user |
+| Long-term memory (`Store`) | `nodes.intake` / `nodes.finalize`: remembers currency and pay period per user. The same Store caches Adzuna responses (24 h) and per-posting analysis (30 days): `scout/cache.py` |
 | Web UI | `public/index.html` + `api/index.py` (FastAPI) |
 
 **Design choices**
