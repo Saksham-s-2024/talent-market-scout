@@ -123,7 +123,7 @@ The checkpointer lives in Postgres, so each request runs the graph to its next p
 serverless instance can resume any thread.
 `DAILY_RUN_LIMIT` (default 20) caps new runs per UTC day; the count is kept in the same Postgres store.
 
-**Admin dashboard:** `/admin.html`, unlocked with `ADMIN_TOKEN`. It shows visitors, runs per day and hour, the run journey
+**Admin dashboard:** `/admin`, unlocked with `ADMIN_TOKEN`. It shows visitors, runs per day and hour, the run journey
 (questions → plan review → brief), top roles, locations and countries, outlooks given, errors, and the latest runs.
 Only anonymous browser ids are stored, in the same Postgres store (`scout/analytics.py`).
 
