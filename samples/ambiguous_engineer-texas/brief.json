@@ -1,0 +1,97 @@
+{
+  "role": "Software Engineer",
+  "location": "Austin, Texas",
+  "generated_at": "2026-12-14T15:19:29.996008Z",
+  "summary": "The hiring market for Software Engineers in Austin, Texas is highly active with robust employer demand across multiple industries. With 218 relevant postings from 112 distinct employers, candidates have plenty of opportunities.",
+  "insights": [
+    {
+      "dimension": "demand",
+      "finding": "There is strong employer demand with 218 relevant postings tracked in the area.",
+      "confidence": "High",
+      "postings_count": 218
+    },
+    {
+      "dimension": "demand",
+      "finding": "Hiring momentum is fast-paced, with 90 postings published in the last 7 days out of 217 in the last 30 days.",
+      "confidence": "High",
+      "postings_count": 218
+    },
+    {
+      "dimension": "compensation",
+      "finding": "Salaries were disclosed for 47 postings, representing a 22% disclosure share.",
+      "confidence": "High",
+      "postings_count": 47
+    },
+    {
+      "dimension": "compensation",
+      "finding": "The annual median salary stands at $169,050, with the 25th percentile at $135,000 and the 75th percentile at $175,000.",
+      "confidence": "High",
+      "postings_count": 47
+    },
+    {
+      "dimension": "skills",
+      "finding": "C++ is the top technical requirement, appearing in 15% of postings listing skills.",
+      "confidence": "Low",
+      "postings_count": 8
+    },
+    {
+      "dimension": "skills",
+      "finding": "Linux appears as a key requirement in 13% of postings listing skills.",
+      "confidence": "Low",
+      "postings_count": 7
+    }
+  ],
+  "recommendations": {
+    "job_title": "Software Engineer",
+    "salary_band": {
+      "min": 135000.0,
+      "max": 175000.0,
+      "currency": "USD",
+      "period": "annual",
+      "basis": "Middle 50% of disclosed pay in 47 postings"
+    },
+    "lead_skills": [
+      "C++",
+      "Linux",
+      "Java",
+      "Python",
+      ".NET"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "This market is competitive because there are 218 relevant postings and 112 distinct employers, with 41% posted in the last 7 days meaning many employers are chasing the same profile."
+  },
+  "run_notes": {
+    "clarifications": [
+      {
+        "question": "What specific type of engineer are you looking for (e.g., Software, Civil, Mechanical)?",
+        "answer": "Software engineering"
+      },
+      {
+        "question": "Would you like to search across all of Texas or a specific city like Austin or Houston?",
+        "answer": "Austin only"
+      },
+      {
+        "question": "Approve the search plan?",
+        "answer": "Approved"
+      }
+    ],
+    "searches_run": [
+      "Software Engineer | Austin, Texas | page 1 | last 30 days",
+      "Software Developer | Austin, Texas | page 1 | last 30 days",
+      "Software Engineer | Austin, Texas | page 2 | last 30 days",
+      "Software Engineer | Austin, Texas | page 3 | last 30 days",
+      "Software Developer | Austin, Texas | page 2 | last 30 days",
+      "Software Engineer | Austin, Texas | page 4 | last 30 days"
+    ],
+    "postings_fetched": 233,
+    "postings_analysed": 218,
+    "retries": 0,
+    "assumptions": [
+      "15 fetched postings were judged a different role and excluded.",
+      "Dropped 2 salary outlier(s) more than 5x away from the median."
+    ],
+    "errors": []
+  }
+}
