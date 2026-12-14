@@ -11,6 +11,8 @@ from pathlib import Path
 
 from langgraph.types import Command
 
+from scout.config import missing_keys
+from scout.llm import LLMConfigError
 from scout.graph import get_app, run_config
 
 
@@ -46,27 +48,34 @@ def main() -> None:
     parser.add_argument("--save", default=None, help="Folder to write brief.json, brief.md, transcript.md")
     args = parser.parse_args()
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
+    if missing := missing_keys():
+        raise SystemExit(f"Missing {', '.join(missing)} in .env. Copy .env.example to .env and add your free keys "
+                         "(see README > Setup).")
 
     app = get_app()
     thread_id = args.thread or str(uuid.uuid4())
     config = run_config(thread_id)
     transcript = [f"# Transcript\n\n**Request:** {args.request}\n\n**Thread:** {thread_id}\n"]
 
-    print(f"Thread {thread_id}: working...")
-    result = app.invoke({"raw_request": args.request, "user_id": args.user}, config)
-    while "__interrupt__" in result:
-        payload = result["__interrupt__"][0].value
-        if payload["type"] == "clarify":
-            answers = ask_clarify(payload)
-            transcript.append("## Clarifying questions (pause 1)\n")
-            transcript += [f"- **Q:** {q}\n  **A:** {a}" for q, a in zip(payload["questions"], answers)]
-            resume = answers
-        else:
-            resume = ask_plan(payload)
-            transcript.append("\n## Search plan (pause 2)\n")
-            transcript.append(f"```json\n{json.dumps(payload['plan'], indent=2)}\n```\n\n**Decision:** {json.dumps(resume)}\n")
-        print("Working...")
-        result = app.invoke(Command(resume=resume), config)
+    try:
+        print(f"Thread {thread_id}: working...")
+        result = app.invoke({"raw_request": args.request, "user_id": args.user}, config)
+        while "__interrupt__" in result:
+            payload = result["__interrupt__"][0].value
+            if payload["type"] == "clarify":
+                answers = ask_clarify(payload)
+                transcript.append("## Clarifying questions (pause 1)\n")
+                transcript += [f"- **Q:** {q}\n  **A:** {a}" for q, a in zip(payload["questions"], answers)]
+                resume = answers
+            else:
+                resume = ask_plan(payload)
+                transcript.append("\n## Search plan (pause 2)\n")
+                transcript.append(f"```json\n{json.dumps(payload['plan'], indent=2)}\n```\n\n**Decision:** {json.dumps(resume)}\n")
+            print("Working...")
+            result = app.invoke(Command(resume=resume), config)
+
+    except LLMConfigError as e:
+        raise SystemExit(str(e))
 
     markdown = result["brief_markdown"]
     print("\n" + markdown)

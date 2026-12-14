@@ -16,7 +16,9 @@ from langchain_core.messages import ToolMessage  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
+from scout.config import missing_keys  # noqa: E402
 from scout.graph import get_app, run_config  # noqa: E402
+from scout.llm import LLMConfigError  # noqa: E402
 
 log = logging.getLogger("scout.api")
 app = FastAPI(title="Talent Market Scout Agent")
@@ -49,6 +51,8 @@ def _response(thread_id: str) -> dict:
 def _run(thread_id: str, payload: Any) -> dict:
     try:
         get_app().invoke(payload, run_config(thread_id))
+    except LLMConfigError as e:
+        raise HTTPException(503, str(e))
     except Exception:
         log.exception("run failed thread=%s", thread_id)
         raise HTTPException(500, f"The agent hit an error (ref {thread_id}). Please try again.")
@@ -118,13 +122,21 @@ def _stream(thread_id: str, payload: Any):
                 if text:
                     yield _event({"type": "step", "node": node, "text": text})
         yield _event({"type": "state", **_response(thread_id)})
+    except LLMConfigError as e:
+        yield _event({"type": "error", "detail": str(e)})
     except Exception:
         log.exception("stream failed thread=%s", thread_id)
         yield _event({"type": "error", "detail": f"The agent hit an error (ref {thread_id}). Please try again."})
 
 
+def _require_keys() -> None:
+    if missing := missing_keys():
+        raise HTTPException(503, f"Server is missing {', '.join(missing)}. Add them to .env (see README > Setup).")
+
+
 @app.post("/api/runs/stream")
 def start_run_stream(body: StartRun) -> StreamingResponse:
+    _require_keys()
     thread_id = str(uuid.uuid4())
     return StreamingResponse(_stream(thread_id, {"raw_request": body.request.strip(), "user_id": body.user_id}),
                              media_type="text/event-stream")
@@ -144,6 +156,7 @@ def health() -> dict:
 
 @app.post("/api/runs")
 def start_run(body: StartRun) -> dict:
+    _require_keys()
     thread_id = str(uuid.uuid4())
     return _run(thread_id, {"raw_request": body.request.strip(), "user_id": body.user_id})
 

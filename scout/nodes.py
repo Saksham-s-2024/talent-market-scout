@@ -14,7 +14,7 @@ from scout.adzuna import search_jobs
 from scout.analysis import (canonical_skill, compute_metrics, confidence_for, dedupe, keyword_skills,
                             salary_consistent)
 from scout.config import ADZUNA_COUNTRIES, get_settings
-from scout.llm import LLMError, models, short_error, structured_call
+from scout.llm import LLMError, models, raise_if_auth_error, short_error, structured_call
 from scout.render import render_markdown
 from scout.schemas import (QA, BatchExtraction, BriefDraft, ClarityCheck, HiringOutlook, HiringRequest, Insight,
                            InsightDraft, MarketBrief, MarketMetrics, PostingSkills, Recommendations, RunNotes,
@@ -147,11 +147,12 @@ def fetch_agent(state: ScoutState) -> dict:
     if remaining <= 0:
         return {"messages": [AIMessage("Tool-call budget for this round reached.")]}
 
-    primary, fallback = models()
-    llm = primary.bind_tools([search_jobs]).with_fallbacks([fallback.bind_tools([search_jobs])])
     try:
+        primary, fallback = models()
+        llm = primary.bind_tools([search_jobs]).with_fallbacks([fallback.bind_tools([search_jobs])])
         ai = llm.invoke([SystemMessage(prompts.FETCH_SYSTEM)] + state["messages"])
     except Exception as e:
+        raise_if_auth_error(e)
         log.warning("fetch_agent model failed: %s", short_error(e))
         if used:  # already fetched something this round: stop and use it
             return {"messages": [AIMessage("Model unavailable; stopping fetch.")],

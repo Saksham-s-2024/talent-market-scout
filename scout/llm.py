@@ -19,6 +19,17 @@ class LLMError(RuntimeError):
     """Both models failed to return valid output."""
 
 
+class LLMConfigError(RuntimeError):
+    """The API key was rejected. Not transient, so the run stops instead of falling back."""
+
+
+def raise_if_auth_error(e: BaseException) -> None:
+    text = str(e)
+    if any(t in text for t in ("API key not valid", "API_KEY_INVALID", "API key expired", "PERMISSION_DENIED",
+                               "API key required")):
+        raise LLMConfigError("Gemini rejected the API key. Check GOOGLE_API_KEY in .env (see README > Setup).") from e
+
+
 def short_error(e: BaseException) -> str:
     """One readable line for run notes, e.g. '503 UNAVAILABLE (model overloaded)'."""
     text = str(e)
@@ -61,17 +72,18 @@ def models(temperature: float = 0.0) -> tuple[ChatGoogleGenerativeAI, ChatGoogle
 def structured_call(schema: type[T], messages: list[BaseMessage], temperature: float = 0.0, attempts: int = 3) -> T:
     """Ask for `schema`. The primary model falls back to the second model. If both fail: on malformed output,
     retry with the error fed back; on a rate limit / overload, wait as the API suggests, then retry."""
-    primary, fallback = models(temperature)
-    runnable = primary.with_structured_output(schema).with_fallbacks([fallback.with_structured_output(schema)])
     msgs = list(messages)
     last_error: Exception | None = None
     for attempt in range(attempts):
         try:
+            primary, fallback = models(temperature)
+            runnable = primary.with_structured_output(schema).with_fallbacks([fallback.with_structured_output(schema)])
             result = runnable.invoke(msgs)
             if result is None:
                 raise ValueError("model returned no structured output")
             return result if isinstance(result, schema) else schema.model_validate(result)
         except Exception as e:  # malformed output, validation error, API error
+            raise_if_auth_error(e)
             last_error = e
             log.warning("structured_call %s attempt %d failed: %s", schema.__name__, attempt + 1, short_error(e))
             wait = _rate_limit_wait(e, attempt)
