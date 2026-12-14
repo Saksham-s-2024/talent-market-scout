@@ -19,3 +19,5 @@ acceptance.md
 
 # Demo video (uploaded separately)
 demo/
+.vercel
+.env*

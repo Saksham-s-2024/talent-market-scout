@@ -7,6 +7,9 @@ A human-in-the-loop agent built with **LangGraph** and **LangChain**. It turns a
 - which skills employers ask for
 - how hard the role will be to hire
 
+**Live demo:** https://talent-market-scout-zeta.vercel.app (capped at 20 new runs a day to protect the free-tier keys;
+for unlimited testing, run it locally with your own free keys as described in Setup).
+
 The brief comes out as **JSON and Markdown**.
 
 It asks clarifying questions when the request is ambiguous (e.g. `"Engineer, Texas"`) and lets you approve or
@@ -118,6 +121,7 @@ Every response has a `status` of `needs_input` (with the pause payload) or `done
 
 The checkpointer lives in Postgres, so each request runs the graph to its next pause or to the end, and any
 serverless instance can resume any thread.
+`DAILY_RUN_LIMIT` (default 20) caps new runs per UTC day; the count is kept in the same Postgres store.
 
 ## Samples
 
