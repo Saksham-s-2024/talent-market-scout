@@ -9,3 +9,10 @@ __pycache__/
 .ruff_cache/
 .vercel/
 .DS_Store
+
+# Local planning notes (summarise the confidential brief; not published)
+plan.md
+architecture.md
+security.md
+implementation_plan.md
+acceptance.md
