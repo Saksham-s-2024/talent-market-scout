@@ -1,0 +1,73 @@
+{
+  "role": "Data Analyst",
+  "location": "Bangalore",
+  "generated_at": "2026-12-14T15:17:49.402488Z",
+  "summary": "The talent market for Data Analysts in Bangalore is currently very active, with strong participation from numerous distinct employers. Data is thin for compensation with very few disclosed salaries, but overall hiring momentum remains high.",
+  "insights": [
+    {
+      "dimension": "demand",
+      "finding": "There is solid demand with 54 relevant postings identified across 48 distinct employers.",
+      "confidence": "High",
+      "postings_count": 54
+    },
+    {
+      "dimension": "demand",
+      "finding": "Hiring momentum is fast-paced, with 41% of postings published in the last 7 days.",
+      "confidence": "High",
+      "postings_count": 54
+    },
+    {
+      "dimension": "compensation",
+      "finding": "Salary disclosures are thin with only 3 postings sharing compensation, reflecting a median annual salary of ₹19,50,000.",
+      "confidence": "Low",
+      "postings_count": 3
+    },
+    {
+      "dimension": "skills",
+      "finding": "SQL is the most sought-after technical skill, appearing in 40% of postings that list skills.",
+      "confidence": "Low",
+      "postings_count": 6
+    },
+    {
+      "dimension": "skills",
+      "finding": "Business Intelligence is equally in demand, also appearing in 40% of postings that list skills.",
+      "confidence": "Low",
+      "postings_count": 6
+    }
+  ],
+  "recommendations": {
+    "job_title": "Data Analyst",
+    "salary_band": null,
+    "lead_skills": [
+      "SQL",
+      "Business Intelligence",
+      "Data Modeling",
+      "Python",
+      "Power BI"
+    ]
+  },
+  "hiring_outlook": {
+    "label": "Competitive",
+    "reason": "The hiring outlook is competitive because there are 54 relevant postings and 48 distinct employers, with 41% posted in the last 7 days, meaning many employers are chasing the same profile."
+  },
+  "run_notes": {
+    "clarifications": [
+      {
+        "question": "Approve the search plan?",
+        "answer": "Approved"
+      }
+    ],
+    "searches_run": [
+      "Data Analyst | Bangalore | page 1 | last 30 days",
+      "Data Analytics Analyst | Bangalore | page 1 | last 30 days",
+      "Data Analyst | Bangalore | page 2 | last 30 days"
+    ],
+    "postings_fetched": 60,
+    "postings_analysed": 54,
+    "retries": 0,
+    "assumptions": [
+      "6 fetched postings were judged a different role and excluded."
+    ],
+    "errors": []
+  }
+}
