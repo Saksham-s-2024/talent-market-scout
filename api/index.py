@@ -5,6 +5,7 @@ import json
 import logging
 import sys
 import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +17,7 @@ from langchain_core.messages import ToolMessage  # noqa: E402
 from langgraph.types import Command  # noqa: E402
 from pydantic import BaseModel, Field  # noqa: E402
 
-from scout.config import missing_keys  # noqa: E402
+from scout.config import get_settings, missing_keys  # noqa: E402
 from scout.graph import get_app, run_config  # noqa: E402
 from scout.llm import LLMConfigError  # noqa: E402
 
@@ -134,9 +135,25 @@ def _require_keys() -> None:
         raise HTTPException(503, f"Server is missing {', '.join(missing)}. Add them to .env (see README > Setup).")
 
 
+def _check_daily_cap() -> None:
+    """Count new runs per UTC day in the shared Store so a public deployment can't drain the free API quotas."""
+    limit = get_settings().daily_run_limit
+    if limit <= 0:
+        return
+    store = get_app().store
+    ns, key = ("quota", datetime.now(timezone.utc).strftime("%Y-%m-%d")), "runs"
+    item = store.get(ns, key)
+    used = item.value["count"] if item else 0
+    if used >= limit:
+        raise HTTPException(429, f"The demo's daily limit of {limit} runs is used up; it resets at 00:00 UTC. "
+                                 "To test without limits, run it locally with your own free keys (see README > Setup).")
+    store.put(ns, key, {"count": used + 1})
+
+
 @app.post("/api/runs/stream")
 def start_run_stream(body: StartRun) -> StreamingResponse:
     _require_keys()
+    _check_daily_cap()
     thread_id = str(uuid.uuid4())
     return StreamingResponse(_stream(thread_id, {"raw_request": body.request.strip(), "user_id": body.user_id}),
                              media_type="text/event-stream")
@@ -157,6 +174,7 @@ def health() -> dict:
 @app.post("/api/runs")
 def start_run(body: StartRun) -> dict:
     _require_keys()
+    _check_daily_cap()
     thread_id = str(uuid.uuid4())
     return _run(thread_id, {"raw_request": body.request.strip(), "user_id": body.user_id})
 

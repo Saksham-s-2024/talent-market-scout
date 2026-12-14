@@ -38,6 +38,7 @@ class Settings(BaseSettings):
     # Data thresholds
     min_postings: int = 30        # below this we broaden the search
     batch_size: int = 100         # postings per LLM analysis batch (>200 postings -> 3+ batches)
+    daily_run_limit: int = 20     # new runs per UTC day on a shared deployment; 0 = no limit
     max_concurrency: int = 2      # parallel batches, kept low for Gemini free-tier rate limits
 
     # Confidence thresholds: number of postings behind an insight

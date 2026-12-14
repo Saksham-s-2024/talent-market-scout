@@ -1,0 +1,13 @@
+.env
+.env.*
+!.env.example
+.venv
+.git
+demo
+*.pdf
+__pycache__
+plan.md
+architecture.md
+security.md
+implementation_plan.md
+acceptance.md
