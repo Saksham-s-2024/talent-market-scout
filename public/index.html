@@ -179,75 +179,391 @@
   footer { text-align: center; padding: 18px; border-top: var(--line); font-size: 13px; color: var(--muted); }
   footer a { color: var(--ink); }
   @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+  [hidden] { display: none !important; }
+  /* ================= site structure (same palette & theme) ================= */
+  .topbar { position: sticky; top: 0; z-index: 20; }
+  .topbar nav a { position: relative; }
+  .topbar nav a::after { content: ""; position: absolute; left: 0; right: 100%; bottom: -4px; height: 2.5px; background: var(--coral); transition: right .2s ease; }
+  .topbar nav a:hover::after, .topbar nav a.active::after { right: 0; }
+  .top-actions { display: flex; align-items: center; gap: 12px; }
+  .kbtn { display: inline-flex; align-items: center; gap: 10px; font: 600 14px "Space Grotesk", sans-serif; color: var(--muted); background: var(--paper); border: 2px solid var(--ink); border-radius: var(--radius); padding: 6px 8px 6px 12px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; min-width: 190px; }
+  .kbtn:hover { color: var(--ink); background: #fff; }
+  .kbtn svg { width: 15px; height: 15px; }
+  .kbtn kbd, .pal-foot kbd { margin-left: auto; font: 700 11px "Space Mono", monospace; border: 1.5px solid var(--ink); background: var(--paper-2); padding: 1px 6px; border-radius: 3px; color: var(--ink); }
+  .btn.sm { font-size: 14px; padding: 7px 14px; }
+  @media (max-width: 1100px) { .kbtn { min-width: 0; } .kbtn .lbl { display: none; } }
+
+  /* ruled "lining" */
+  .ruled { background-image: repeating-linear-gradient(to bottom, transparent 0 35px, rgba(27,27,31,.055) 35px 36px); }
+  .sec { padding: 56px 28px 60px; border-bottom: var(--line); }
+  .sec:last-of-type { border-bottom: 0; }
+  .sec-label { display: flex; align-items: center; gap: 14px; font: 700 13px "Space Mono", monospace; text-transform: uppercase; letter-spacing: .06em; margin-bottom: 18px; }
+  .sec-label b { background: var(--ink); color: var(--paper); padding: 2px 8px; }
+  .sec-label i { flex: 1; height: 0; border-top: 2.5px dashed var(--ink); opacity: .35; }
+  .sec h2.big { font: 700 clamp(26px, 3.2vw, 38px)/1.15 "Unbounded", sans-serif; margin: 0 0 10px; max-width: 760px; }
+  .sec h2.big em { font-style: normal; color: var(--coral); }
+  .sec .lede { color: #2c2c33; font-size: 17px; max-width: 680px; margin: 0 0 34px; }
+
+  /* hero stat strip */
+  .strip { display: grid; grid-template-columns: repeat(4, 1fr); border-top: var(--line); background: var(--paper-2); }
+  .strip div { padding: 16px 20px; border-right: var(--line); }
+  .strip div:last-child { border-right: 0; }
+  .strip b { display: block; font: 700 26px "Unbounded", sans-serif; }
+  .strip span { font-size: 13.5px; color: var(--muted); }
+  .hero { border-bottom: 0; }
+  @media (max-width: 760px) { .strip { grid-template-columns: 1fr 1fr; } .strip div:nth-child(2) { border-right: 0; } .strip div:nth-child(-n+2) { border-bottom: var(--line); } }
+
+  /* how it works */
+  .flow { position: relative; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 18px; margin-bottom: 34px; }
+  .flow::before { content: ""; position: absolute; left: 4%; right: 4%; top: 30px; border-top: 3px solid var(--ink); transform: scaleX(0); transform-origin: left; transition: transform 1.1s ease .2s; z-index: 0; }
+  .flow.in::before { transform: scaleX(1); }
+  .step { position: relative; z-index: 1; background: #fff; border: var(--line); box-shadow: var(--shadow-sm); border-radius: var(--radius); padding: 16px 16px 18px; }
+  .step .num { display: inline-grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--ink); background: var(--paper-2); font: 700 13px "Space Mono", monospace; margin-bottom: 10px; }
+  .step.pause .num { background: var(--coral); color: #fff; }
+  .step h4 { margin: 0 0 6px; font: 700 15px "Unbounded", sans-serif; }
+  .step p { margin: 0; font-size: 14px; color: #2c2c33; }
+  .step .tag { margin-top: 10px; }
+  .duo { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .duo .win-body ul { margin: 0; padding-left: 20px; font-size: 14.5px; display: grid; gap: 6px; }
+  @media (max-width: 980px) { .flow { grid-template-columns: 1fr 1fr; } .flow::before { display: none; } .duo { grid-template-columns: 1fr; } }
+
+  /* examples */
+  .cards3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+  .ex { background: #fff; border: var(--line); box-shadow: var(--shadow); border-radius: var(--radius); padding: 20px 22px; display: flex; flex-direction: column; gap: 12px; transition: transform .15s ease, box-shadow .15s ease; }
+  .ex:hover { transform: translate(-2px, -2px); box-shadow: 7px 7px 0 var(--ink); }
+  .ex h4 { margin: 0; font: 700 18px "Unbounded", sans-serif; }
+  .ex .meta { font: 700 12px "Space Mono", monospace; text-transform: uppercase; color: var(--muted); }
+  .ex dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+  .ex dt { color: var(--muted); }
+  .ex dd { margin: 0; font-weight: 700; }
+  .ex .q { font-size: 14px; color: #2c2c33; border-left: 3px solid var(--coral); padding-left: 10px; margin: 0; }
+  .ex .acts { margin-top: auto; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .ex .acts a { font-weight: 700; font-size: 14px; color: var(--ink); }
+  .ex.yours { background: var(--paper-2); }
+  .ex.yours .examples { margin-top: 0; }
+  @media (max-width: 980px) { .cards3 { grid-template-columns: 1fr; } }
+
+  /* faq */
+  .faq { display: grid; grid-template-columns: 1fr 1fr; gap: 16px 24px; align-items: start; }
+  .faq details { background: #fff; border: var(--line); box-shadow: var(--shadow-sm); border-radius: var(--radius); }
+  .faq summary { cursor: pointer; list-style: none; display: flex; justify-content: space-between; gap: 12px; padding: 14px 16px; font-weight: 700; }
+  .faq summary::-webkit-details-marker { display: none; }
+  .faq summary::after { content: "+"; font: 700 18px "Space Mono", monospace; transition: transform .2s; }
+  .faq details[open] summary::after { transform: rotate(45deg); }
+  .faq details[open] summary { border-bottom: 2px dashed #d9cfb8; }
+  .faq details p { margin: 0; padding: 12px 16px 16px; font-size: 14.5px; color: #2c2c33; }
+  @media (max-width: 900px) { .faq { grid-template-columns: 1fr; } }
+
+  /* footer */
+  footer.site { text-align: left; padding: 0; border-top: var(--line); font-size: 14px; color: var(--ink); background: var(--paper-2); }
+  .foot-grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr 1fr; gap: 24px; padding: 34px 28px 26px; }
+  .foot-grid h5 { margin: 0 0 10px; font: 700 12px "Space Mono", monospace; text-transform: uppercase; }
+  .foot-grid ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 7px; }
+  .foot-grid a { color: var(--ink); text-decoration: none; font-weight: 500; }
+  .foot-grid a:hover { color: var(--coral); text-decoration: underline; }
+  .foot-grid p { margin: 10px 0 0; color: var(--muted); max-width: 340px; }
+  .foot-base { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; border-top: var(--line); padding: 12px 28px; font: 400 12px "Space Mono", monospace; color: var(--muted); }
+  .foot-base a { color: var(--muted); }
+  @media (max-width: 760px) { .foot-grid { grid-template-columns: 1fr 1fr; } }
+
+  /* ================= workspace: everything on one screen ================= */
+  body.app-mode { padding: 12px 14px; height: 100vh; overflow: hidden; }
+  body.app-mode .frame { max-width: none; height: calc(100vh - 24px); display: flex; flex-direction: column; box-shadow: 6px 6px 0 var(--ink); }
+  #workspace { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+  .ws-bar { display: flex; gap: 12px; align-items: center; padding: 12px 22px; border-bottom: var(--line); flex-wrap: wrap; }
+  .ws-bar .field { flex: 1 1 200px; }
+  .ws-bar input { padding-top: 9px; padding-bottom: 9px; box-shadow: 2px 2px 0 var(--ink); }
+  .ws-bar .extra { flex: 1.3 1 220px; }
+  .ws-bar .extra input { padding-left: 12px; font-size: 14px; }
+  .ws-bar .btn { padding: 9px 22px; }
+  .ws { flex: 1; min-height: 0; display: grid; grid-template-columns: 300px minmax(0, 1fr) 290px; gap: 22px; padding: 20px 22px 22px; }
+  .ws > * { min-height: 0; }
+  .col { display: flex; flex-direction: column; gap: 22px; min-height: 0; }
+  .col .win { display: flex; flex-direction: column; min-height: 0; }
+  .col .win + .win { margin-top: 0; }
+  .col .win.grow { flex: 1; }
+  .col .win-body { overflow: auto; min-height: 0; }
+  .col .win.grow .win-body { flex: 1; display: flex; flex-direction: column; }
+  #workspace #log { max-height: none; flex: 1; overflow-y: auto; }
+  #stage { overflow-y: auto; padding: 2px 10px 14px 2px; scroll-behavior: smooth; }
+  .rules-mini summary { cursor: pointer; }
+  @media (max-width: 1080px) {
+    body.app-mode { height: auto; overflow: auto; } body.app-mode .frame { height: auto; }
+    .ws { grid-template-columns: 1fr; } .col .win-body { max-height: 340px; } #stage { overflow: visible; }
+  }
+
+  /* recent searches */
+  .hist { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+  .hist li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px; align-items: start; }
+  .hist .open { text-align: left; background: #fff; border: 2px solid var(--ink); border-radius: var(--radius); padding: 8px 10px; box-shadow: 2px 2px 0 var(--ink); cursor: pointer; font: inherit; color: var(--ink); min-width: 0; }
+  .hist .open:hover { background: var(--paper-2); }
+  .hist .open.cur { border-color: var(--coral); box-shadow: 2px 2px 0 var(--coral); }
+  .hist .t { display: block; font-weight: 700; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist .s { display: block; font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .hist .del { background: none; border: 0; cursor: pointer; font: 700 16px "Space Mono", monospace; color: var(--muted); padding: 4px 6px; }
+  .hist .del:hover { color: var(--coral-dark); }
+  .hist-empty { color: var(--muted); font-size: 14px; margin: 0; }
+  .linkbtn { background: none; border: 0; padding: 0; font: 700 12px "Space Mono", monospace; text-transform: uppercase; color: var(--ink); cursor: pointer; text-decoration: underline; }
+
+  /* ================= command palette ================= */
+  #palette { position: fixed; inset: 0; z-index: 100; display: grid; place-items: start center; padding-top: 12vh; background: rgba(27,27,31,.35); }
+  #palette[hidden] { display: none; }
+  .pal { width: min(640px, calc(100vw - 32px)); background: var(--paper); border: var(--line); box-shadow: 8px 8px 0 var(--ink); border-radius: var(--radius); animation: pop .16s ease-out; overflow: hidden; }
+  @keyframes pop { from { transform: translateY(-6px) scale(.985); opacity: 0; } }
+  .pal-bar { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-bottom: var(--line); background: #fff; }
+  .pal-bar svg { width: 18px; height: 18px; flex: none; }
+  .pal-bar input { border: 0; box-shadow: none; padding: 4px 0; font-size: 17px; background: transparent; }
+  .pal-bar input:focus { outline: none; }
+  .pal-list { max-height: min(56vh, 460px); overflow-y: auto; margin: 0; padding: 6px 0; list-style: none; }
+  .pal-group { font: 700 11px "Space Mono", monospace; text-transform: uppercase; color: var(--muted); padding: 10px 16px 4px; }
+  .pal-item { display: flex; gap: 12px; align-items: baseline; padding: 8px 16px; cursor: pointer; border-left: 4px solid transparent; }
+  .pal-item .pt { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; min-width: 0; }
+  .pal-item .ps { font-size: 12px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 40%; }
+  .pal-item[aria-selected="true"] { background: var(--paper-2); border-left-color: var(--coral); }
+  .pal-none { padding: 18px 16px; color: var(--muted); }
+  .pal-foot { display: flex; gap: 16px; padding: 8px 14px; border-top: 2px dashed #d9cfb8; font-size: 12px; color: var(--muted); }
+  .pal-foot kbd { margin: 0 4px 0 0; }
+
+  /* ================= gentle motion ================= */
+  .reveal { opacity: 0; transform: translateY(14px); transition: opacity .55s ease, transform .55s ease; transition-delay: var(--d, 0s); }
+  .reveal.in { opacity: 1; transform: none; }
+  #log li { animation: logIn .25s ease-out both; }
+  @keyframes logIn { from { opacity: 0; transform: translateX(-6px); } }
+  #stage > * { animation: rise .35s ease-out both; }
+  #stage > *:nth-child(2) { animation-delay: .04s; } #stage > *:nth-child(3) { animation-delay: .08s; }
+  #stage > *:nth-child(4) { animation-delay: .12s; } #stage > *:nth-child(n+5) { animation-delay: .16s; }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .flash { animation: flash 1.6s ease-out; }
+  @keyframes flash { 0%, 30% { box-shadow: 0 0 0 4px var(--coral); background-color: #FFF1E6; } 100% { box-shadow: 0 0 0 0 transparent; } }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; } .flow::before { transform: scaleX(1); } }
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2.5"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z" fill="none" stroke="currentColor" stroke-width="2.5"/><circle cx="12" cy="9" r="2.5" fill="none" stroke="currentColor" stroke-width="2.5"/></symbol>
+</svg>
+
 <div class="frame">
   <header class="topbar">
     <a class="logo" href="#top" aria-label="Talent Market Scout home"><span>TALENT</span><span>SCOUT</span></a>
     <nav aria-label="Main">
-      <a href="#top" class="active">Scout</a>
-      <a href="#how">How it decides</a>
-      <a href="#about">About</a>
+      <a href="#/app" data-nav="app">Workspace</a>
+      <a href="#how" data-nav="how">How it works</a>
+      <a href="#examples" data-nav="examples">Examples</a>
+      <a href="#faq" data-nav="faq">FAQ</a>
+      <a href="https://github.com/Saksham-s-2024/talent-market-scout" target="_blank" rel="noopener">GitHub ↗</a>
     </nav>
-    <span id="agentPill" class="pill" role="status"><span class="dot"></span><span id="pillText">Agent ready</span></span>
+    <div class="top-actions">
+      <button class="kbtn" id="openPalette" type="button" aria-label="Search the page">
+        <svg aria-hidden="true"><use href="#i-search"/></svg><span class="lbl">Search everything</span><kbd id="kbdHint">⌘K</kbd></button>
+      <span id="agentPill" class="pill" role="status"><span class="dot"></span><span id="pillText">Agent ready</span></span>
+    </div>
   </header>
 
-  <section class="hero" id="top">
-    <h1>Scout your <em>Talent</em> Market</h1>
-    <p>Give a role and a location. The agent reads real job postings and tells you how many are open, what they pay, which skills employers want, and how hard the hire will be.</p>
-    <form id="start" class="search" autocomplete="off">
-      <div class="field">
-        <label class="sr-only" for="role">Job title</label>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
-        <input id="role" placeholder="Job title, e.g. Data Analyst" required maxlength="120">
-      </div>
-      <div class="field">
-        <label class="sr-only" for="location">Location</label>
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 21s-7-6.2-7-12a7 7 0 0 1 14 0c0 5.8-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>
-        <input id="location" placeholder="Location, e.g. Bangalore" maxlength="120">
-      </div>
-      <button class="btn" type="submit" id="go">Scout</button>
-    </form>
-    <div class="details">
-      <label class="sr-only" for="extra">Optional details</label>
-      <input id="extra" placeholder="Optional details: seniority, remote/on-site, currency, monthly pay…" maxlength="120">
-    </div>
-    <div class="examples">Try:
-      <button type="button" data-role="Data Analyst" data-loc="Bangalore">Data Analyst, Bangalore</button>
-      <button type="button" data-role="Engineer" data-loc="Texas">Engineer, Texas</button>
-      <button type="button" data-role="Registered Nurse" data-loc="London">Registered Nurse, London</button>
-    </div>
-  </section>
-
-  <main>
-    <aside>
-      <section class="win" aria-labelledby="logTitle">
-        <div class="win-bar"><span id="logTitle">[■] Agent log</span><span class="timer" id="timer">00:00</span></div>
-        <div class="win-body"><ol id="log" aria-live="polite"><li class="empty">Waiting for a request…</li></ol></div>
-      </section>
-      <section class="win rules" id="how" aria-labelledby="howTitle">
-        <div class="win-bar"><span id="howTitle">[■] How it decides</span></div>
-        <div class="win-body">
-          <h4>1 · Request clear?</h4>
-          <p>If the role or place is ambiguous, it pauses and asks 1–3 questions, then resumes on the same thread.</p>
-          <h4>2 · Enough postings?</h4>
-          <p>Under 30 unique postings: broaden titles, dates, then area. At most 2 retries, then it says so.</p>
-          <h4>Confidence</h4>
-          <div class="legend">
-            <div><span class="tag High">High</span> 30+ postings, consistent</div>
-            <div><span class="tag Medium">Medium</span> 10–29, or mixed</div>
-            <div><span class="tag Low">Low</span> under 10 postings</div>
-          </div>
-          <p style="margin-top:14px">Numbers are computed in code from the postings; the model only extracts skills and writes the prose.</p>
+  <!-- ===================== LANDING ===================== -->
+  <div id="landing">
+    <section class="hero ruled" id="top">
+      <h1>Scout your <em>Talent</em> Market</h1>
+      <p>Give a role and a location. The agent reads real job postings and tells you how many are open, what they pay, which skills employers want, and how hard the hire will be.</p>
+      <form id="start" class="search" autocomplete="off">
+        <div class="field">
+          <label class="sr-only" for="role">Job title</label>
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="role" placeholder="Job title, e.g. Data Analyst" required maxlength="120">
         </div>
-      </section>
-    </aside>
+        <div class="field">
+          <label class="sr-only" for="location">Location</label>
+          <svg aria-hidden="true"><use href="#i-pin"/></svg>
+          <input id="location" placeholder="Location, e.g. Bangalore" maxlength="120">
+        </div>
+        <button class="btn" type="submit" id="go">Scout</button>
+      </form>
+      <div class="details">
+        <label class="sr-only" for="extra">Optional details</label>
+        <input id="extra" placeholder="Optional details: seniority, remote/on-site, currency, monthly pay…" maxlength="120">
+      </div>
+      <div class="examples">Try:
+        <button type="button" data-role="Data Analyst" data-loc="Bangalore">Data Analyst, Bangalore</button>
+        <button type="button" data-role="Engineer" data-loc="Texas">Engineer, Texas</button>
+        <button type="button" data-role="Registered Nurse" data-loc="London">Registered Nurse, London</button>
+      </div>
+    </section>
+    <div class="strip">
+      <div><b>19</b><span>countries of live job data</span></div>
+      <div><b>2</b><span>checkpoints where you stay in control</span></div>
+      <div><b>3</b><span>confidence levels, on every insight</span></div>
+      <div><b>~20 s</b><span>for a typical brief</span></div>
+    </div>
 
-    <section id="stage" aria-live="polite"></section>
-  </main>
+    <section class="sec" id="how">
+      <div class="sec-label reveal"><b>01</b><span>How it works</span><i></i></div>
+      <h2 class="big reveal">An agent that <em>asks before it guesses</em></h2>
+      <p class="lede reveal">Five steps, two of them pauses where you decide. Each step is a node in a LangGraph state graph.</p>
+      <div class="flow reveal" id="flow">
+        <div class="step pause" data-find="Step 1 · Clarify" data-group="How it works"><span class="num">01</span><h4>Clarify</h4><p>If the role or place is ambiguous, it asks you 1–3 short questions.</p><span class="tag Hard">pause 1</span></div>
+        <div class="step pause" data-find="Step 2 · Plan" data-group="How it works"><span class="num">02</span><h4>Plan</h4><p>It drafts the job titles, area and date range, and waits for you to approve or edit.</p><span class="tag Hard">pause 2</span></div>
+        <div class="step" data-find="Step 3 · Fetch" data-group="How it works"><span class="num">03</span><h4>Fetch</h4><p>The model calls the Adzuna jobs tool, dedupes postings, and broadens if there are too few.</p><span class="tag dim">@tool</span></div>
+        <div class="step" data-find="Step 4 · Analyse" data-group="How it works"><span class="num">04</span><h4>Analyse</h4><p>Batches run in parallel to extract skills; pay and counts are computed in code.</p><span class="tag dim">parallel</span></div>
+        <div class="step" data-find="Step 5 · Brief" data-group="How it works"><span class="num">05</span><h4>Brief</h4><p>A structured brief with a confidence tag on every insight, as JSON and Markdown.</p><span class="tag dim">pydantic</span></div>
+      </div>
+      <div class="duo">
+        <section class="win reveal" aria-labelledby="howTitle" data-find="How it decides: clarify, broaden, confidence" data-group="How it works">
+          <div class="win-bar"><span id="howTitle">[■] How it decides</span></div>
+          <div class="win-body rules">
+            <h4>1 · Request clear?</h4>
+            <p>If the role or place is ambiguous, it pauses and asks 1–3 questions, then resumes on the same thread.</p>
+            <h4>2 · Enough postings?</h4>
+            <p>Under 30 unique postings: broaden titles, dates, then area. At most 2 retries, then it says so.</p>
+            <h4>Confidence</h4>
+            <div class="legend">
+              <div><span class="tag High">High</span> 30+ postings, consistent</div>
+              <div><span class="tag Medium">Medium</span> 10–29, or mixed</div>
+              <div><span class="tag Low">Low</span> under 10 postings</div>
+            </div>
+          </div>
+        </section>
+        <section class="win reveal" style="--d:.08s" aria-labelledby="getTitle" data-find="What you get in a brief" data-group="How it works">
+          <div class="win-bar"><span id="getTitle">[■] What you get</span></div>
+          <div class="win-body">
+            <ul>
+              <li><b>Demand:</b> open postings, how recent they are, top employers</li>
+              <li><b>Pay:</b> median and middle 50% of disclosed salaries, and how many postings disclose pay</li>
+              <li><b>Skills:</b> the most requested, counted once per posting, variants merged</li>
+              <li><b>Outlook:</b> Favourable, Competitive or Hard to fill, with a one-line reason</li>
+              <li><b>Recommendations:</b> job title to advertise, salary band, skills to lead with</li>
+              <li><b>Run notes:</b> every question, search, assumption and error, so you can check the work</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </section>
 
-  <footer id="about">Talent Market Scout · LangGraph + LangChain agent · Job data by <a href="https://www.adzuna.com" rel="noopener">Adzuna</a></footer>
+    <section class="sec ruled" id="examples">
+      <div class="sec-label reveal"><b>02</b><span>Examples</span><i></i></div>
+      <h2 class="big reveal">Real briefs, <em>from real postings</em></h2>
+      <p class="lede reveal">Two saved runs from the repository: one clear request, one that needed questions first.</p>
+      <div class="cards3">
+        <article class="ex reveal" data-find="Example: Data Analyst, Bangalore" data-group="Examples">
+          <span class="meta">Clear request · no questions</span>
+          <h4>Data Analyst, Bangalore</h4>
+          <div><span class="tag Competitive">Competitive</span></div>
+          <dl><dt>Postings analysed</dt><dd>54</dd><dt>Employers</dt><dd>48</dd><dt>Salary band</dt><dd>Withheld: too little disclosed pay</dd><dt>Lead skills</dt><dd>SQL, BI, Data Modeling, Python</dd></dl>
+          <div class="acts"><button class="btn sm" type="button" data-try="Data Analyst|Bangalore">Try it live</button>
+            <a href="https://github.com/Saksham-s-2024/talent-market-scout/blob/main/samples/clear_data-analyst-bangalore/brief.md" target="_blank" rel="noopener">Read the brief ↗</a></div>
+        </article>
+        <article class="ex reveal" style="--d:.08s" data-find="Example: Engineer, Texas" data-group="Examples">
+          <span class="meta">Ambiguous request · 2 questions + plan review</span>
+          <h4>Engineer, Texas</h4>
+          <p class="q">“What kind of engineer? The whole state or one city?” → Software engineer, Austin.</p>
+          <div><span class="tag Competitive">Competitive</span></div>
+          <dl><dt>Postings analysed</dt><dd>218</dd><dt>Salary band</dt><dd>$135,000 – $175,000 / yr</dd><dt>Lead skills</dt><dd>C++, Linux, Java, Python</dd></dl>
+          <div class="acts"><button class="btn sm" type="button" data-try="Engineer|Texas">Try it live</button>
+            <a href="https://github.com/Saksham-s-2024/talent-market-scout/blob/main/samples/ambiguous_engineer-texas/brief.md" target="_blank" rel="noopener">Read the brief ↗</a></div>
+        </article>
+        <article class="ex yours reveal" style="--d:.16s" data-find="Run your own search" data-group="Examples">
+          <span class="meta">Your turn</span>
+          <h4>Any role, 19 countries</h4>
+          <p style="margin:0;font-size:14px">UK, US, India, Germany, France, Spain, Italy, Netherlands, Belgium, Austria, Switzerland, Poland, Canada, Mexico, Brazil, Australia, New Zealand, Singapore and South Africa.</p>
+          <div class="examples">Try:
+            <button type="button" data-role="Krankenpfleger" data-loc="München">Krankenpfleger, München</button>
+            <button type="button" data-role="Software Engineer" data-loc="London">Software Engineer, London</button>
+          </div>
+          <div class="acts"><a href="#/app">Open the workspace →</a></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="sec" id="faq">
+      <div class="sec-label reveal"><b>03</b><span>FAQ</span><i></i></div>
+      <h2 class="big reveal">Questions, <em>answered</em></h2>
+      <div class="faq reveal">
+        <details data-find="Where does the data come from?" data-group="FAQ"><summary>Where does the data come from?</summary>
+          <p>Live job postings from the Adzuna jobs API for the country you ask about. The model never invents postings; it only reads the ones that were fetched.</p></details>
+        <details data-find="Why does it ask me questions?" data-group="FAQ"><summary>Why does it ask me questions?</summary>
+          <p>“Engineer, Texas” could mean many jobs and places. When a request is ambiguous it asks up to 3 questions. Vague answers are fine: it picks the common reading and records that assumption in the run notes.</p></details>
+        <details data-find="How are the pay numbers calculated?" data-group="FAQ"><summary>How are the pay numbers calculated?</summary>
+          <p>Only salaries employers actually disclosed are used (Adzuna's estimated salaries are excluded). They're converted to one currency and period, then the median and middle 50% are computed in code. A salary band is only given when at least 10 postings disclose pay.</p></details>
+        <details data-find="What do High, Medium and Low confidence mean?" data-group="FAQ"><summary>What do High, Medium and Low mean?</summary>
+          <p>High: 30 or more postings and consistent figures. Medium: 10–29 postings, or mixed figures. Low: under 10 postings. Every insight shows how many postings it rests on.</p></details>
+        <details data-find="Which countries are supported?" data-group="FAQ"><summary>Which countries are supported?</summary>
+          <p>The 19 countries Adzuna covers. For anywhere else the agent tells you there's a coverage gap instead of guessing.</p></details>
+        <details data-find="Why is there a daily limit?" data-group="FAQ"><summary>Why is there a daily limit?</summary>
+          <p>This demo runs on free-tier API keys, so it allows 20 new runs a day (reset at 00:00 UTC). To use it without limits, run it locally with your own free keys: see the README on GitHub.</p></details>
+        <details data-find="Is my search stored?" data-group="FAQ"><summary>Is my search stored?</summary>
+          <p>Your recent searches are saved only in this browser, so you can reopen them. The server keeps an anonymous random id and the request text for usage statistics: no name, no email, no IP address.</p></details>
+        <details data-find="How long does a run take?" data-group="FAQ"><summary>How long does a run take?</summary>
+          <p>About 20 seconds of agent time for a new search, plus the time you spend answering. Repeat searches are faster because job results are cached for a day.</p></details>
+      </div>
+    </section>
+
+    <footer class="site" id="about">
+      <div class="foot-grid">
+        <div><a class="logo" href="#top"><span>TALENT</span><span>SCOUT</span></a>
+          <p>A human-in-the-loop agent that turns a hiring request into an evidence-backed talent market brief.</p></div>
+        <div><h5>Product</h5><ul><li><a href="#/app">Workspace</a></li><li><a href="#how">How it works</a></li><li><a href="#examples">Examples</a></li><li><a href="#faq">FAQ</a></li></ul></div>
+        <div><h5>Project</h5><ul>
+          <li><a href="https://github.com/Saksham-s-2024/talent-market-scout" target="_blank" rel="noopener">GitHub repository</a></li>
+          <li><a href="https://github.com/Saksham-s-2024/talent-market-scout/blob/main/WRITEUP.md" target="_blank" rel="noopener">Write-up</a></li>
+          <li><a href="https://github.com/Saksham-s-2024/talent-market-scout#setup" target="_blank" rel="noopener">Run it locally</a></li></ul></div>
+        <div><h5>Built with</h5><ul>
+          <li><a href="https://www.adzuna.com" target="_blank" rel="noopener">Adzuna job data</a></li>
+          <li><a href="https://www.langchain.com/langgraph" target="_blank" rel="noopener">LangGraph + LangChain</a></li>
+          <li><a href="https://ai.google.dev" target="_blank" rel="noopener">Google Gemini</a></li></ul></div>
+      </div>
+      <div class="foot-base"><span>Talent Market Scout · AI Enablement assessment project</span><a href="/admin">Admin</a></div>
+    </footer>
+  </div>
+
+  <!-- ===================== WORKSPACE ===================== -->
+  <div id="workspace" hidden>
+    <form class="ws-bar" id="wsStart" autocomplete="off">
+      <div class="field"><label class="sr-only" for="wsRole">Job title</label><svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="wsRole" placeholder="Job title" required maxlength="120"></div>
+      <div class="field"><label class="sr-only" for="wsLoc">Location</label><svg aria-hidden="true"><use href="#i-pin"/></svg>
+        <input id="wsLoc" placeholder="Location" maxlength="120"></div>
+      <div class="field extra"><label class="sr-only" for="wsExtra">Optional details</label>
+        <input id="wsExtra" placeholder="Optional: seniority, remote, currency…" maxlength="120"></div>
+      <button class="btn" type="submit" id="wsGo">Scout</button>
+    </form>
+    <div class="ws">
+      <div class="col">
+        <section class="win grow" aria-labelledby="logTitle" id="logWin" data-find="Agent log" data-group="Workspace">
+          <div class="win-bar"><span id="logTitle">[■] Agent log</span><span class="timer" id="timer">00:00</span></div>
+          <div class="win-body"><ol id="log" aria-live="polite"><li class="empty">Waiting for a request…</li></ol></div>
+        </section>
+      </div>
+      <section id="stage" aria-live="polite"></section>
+      <div class="col">
+        <section class="win grow" aria-labelledby="histTitle" id="histWin" data-find="Recent searches" data-group="Workspace">
+          <div class="win-bar"><span id="histTitle">[■] Recent searches</span><button class="linkbtn" id="histClear" type="button">Clear</button></div>
+          <div class="win-body"><ul class="hist" id="hist"></ul></div>
+        </section>
+        <section class="win" aria-labelledby="miniTitle">
+          <div class="win-bar"><span id="miniTitle">[■] How it decides</span></div>
+          <div class="win-body rules" style="font-size:13.5px">
+            <div class="legend">
+              <div><span class="tag High">High</span> 30+ postings, consistent</div>
+              <div><span class="tag Medium">Medium</span> 10–29, or mixed</div>
+              <div><span class="tag Low">Low</span> under 10 postings</div>
+            </div>
+            <p style="margin:12px 0 0">Under 30 postings it broadens, at most twice. Numbers are computed in code. <a href="#how">More →</a></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== SEARCH PALETTE ===================== -->
+<div id="palette" hidden>
+  <div class="pal" role="dialog" aria-modal="true" aria-label="Search everything">
+    <div class="pal-bar"><svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input id="palInput" placeholder="Search sections, insights, skills, employers, log, FAQ… or type a command" role="combobox" aria-expanded="true" aria-controls="palList" aria-autocomplete="list" autocomplete="off"></div>
+    <ul class="pal-list" id="palList" role="listbox"></ul>
+    <div class="pal-foot"><span><kbd>↑</kbd><kbd>↓</kbd>move</span><span><kbd>↵</kbd>open</span><span><kbd>esc</kbd>close</span></div>
+  </div>
 </div>
 
 <script>
@@ -256,7 +572,22 @@ localStorage.setItem("scout_user", userId);
 fetch("/api/visit", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ user_id: userId, page: "home" }) }).catch(() => {});
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-let threadId = null, started = 0, tick = null, lastData = null;
+let threadId = null, started = 0, tick = null, lastData = null, currentRequest = "", running = false;
+
+/* ---------- routing: landing page vs workspace ---------- */
+const inApp = () => location.hash.startsWith("#/app");
+function route() {
+  const app = inApp();
+  document.body.classList.toggle("app-mode", app);
+  $("landing").hidden = app; $("workspace").hidden = !app;
+  document.querySelectorAll("nav a[data-nav]").forEach(a => a.classList.toggle("active", app ? a.dataset.nav === "app" : false));
+  if (!app) {
+    const target = location.hash.length > 1 ? document.getElementById(location.hash.slice(1)) : null;
+    if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
+  }
+}
+window.addEventListener("hashchange", route);
+function goApp() { if (!inApp()) location.hash = "#/app"; }
 
 /* ---------- agent log + status ---------- */
 function setPill(state, text) { $("agentPill").className = "pill " + state; $("pillText").textContent = text; }
@@ -264,17 +595,19 @@ function clock() { const s = Math.floor((Date.now() - started) / 1000); return `
 function log(text, cls = "") {
   const ol = $("log"); ol.querySelector(".empty")?.remove();
   const li = document.createElement("li"); if (cls) li.className = cls;
+  li.dataset.find = text; li.dataset.group = "Agent log";
   li.innerHTML = `<span class="t">${clock()}</span><span>${esc(text)}</span>`;
   ol.appendChild(li); ol.scrollTop = ol.scrollHeight;
 }
 function startTimer() { clearInterval(tick); tick = setInterval(() => $("timer").textContent = clock(), 500); }
 function stopTimer() { clearInterval(tick); $("timer").textContent = clock(); }
+const lockables = () => document.querySelectorAll("#start button, #wsStart button, #stage button, #hist button, #histClear, .ex button");
 
 /* ---------- streaming calls ---------- */
 async function stream(path, body) {
-  document.querySelectorAll("button").forEach(b => b.disabled = true);
+  running = true; lockables().forEach(b => b.disabled = true);
   setPill("busy", "Agent working"); startTimer();
-  $("stage").innerHTML = `<div class="card working"><h3>Working on it…</h3><p class="sub" style="margin:0">Follow each step in the agent log.</p><div class="stripes"></div></div>`;
+  $("stage").innerHTML = `<div class="card working"><h3>Working on it…</h3><p class="sub" style="margin:0">Follow each step in the agent log on the left.</p><div class="stripes"></div></div>`;
   try {
     const res = await fetch(path, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
     if (!res.ok) { const d = await res.json().catch(() => ({})); throw new Error(d.detail?.[0]?.msg || d.detail || res.statusText); }
@@ -295,13 +628,14 @@ async function stream(path, body) {
     log(e.message, "err"); setPill("wait", "Error"); stopTimer();
     $("stage").innerHTML = `<div class="card error-box"><h3>Something went wrong</h3><p>${esc(e.message)}</p></div>`;
   } finally {
-    document.querySelectorAll("button").forEach(b => b.disabled = false);
+    running = false; lockables().forEach(b => b.disabled = false);
   }
 }
 
 /* ---------- views ---------- */
 function show(data) {
   threadId = data.thread_id;
+  remember(data);
   if (data.status === "needs_input" && data.interrupt.type === "clarify") return showClarify(data.interrupt);
   if (data.status === "needs_input" && data.interrupt.type === "approve_plan") return showPlan(data.interrupt.plan);
   if (data.status === "done") return showBrief(data);
@@ -364,10 +698,12 @@ function compact(v, cur) {
   return v >= 1e6 ? `${sym}${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${sym}${Math.round(v / 1e3)}K` : money(v, cur);
 }
 const per = (p) => ({ annual: "/ yr", monthly: "/ mo", hourly: "/ hr" }[p] || "");
+const fa = (text, group) => `data-find="${esc(text)}" data-group="${esc(group)}"`;
 
-function showBrief(data) {
+function showBrief(data, reopened) {
   lastData = data; const b = data.brief, m = data.metrics || {}, sal = m.salary || {}, n = b.run_notes, r = b.recommendations;
-  log(`Brief ready from ${n.postings_analysed} postings`); setPill("", "Agent ready"); stopTimer();
+  if (!reopened) log(`Brief ready from ${n.postings_analysed} postings`);
+  setPill("", "Agent ready"); stopTimer();
   const outlookCls = b.hiring_outlook.label === "Hard to fill" ? "Hard" : b.hiring_outlook.label;
   const maxSkill = Math.max(1, ...(m.top_skills || []).map(s => s.count));
   const band = r.salary_band ? `${money(r.salary_band.min, r.salary_band.currency)} – ${money(r.salary_band.max, r.salary_band.currency)} ${per(r.salary_band.period)}` : "Not enough disclosed pay";
@@ -375,10 +711,10 @@ function showBrief(data) {
     <div class="stage-head"><h2>Market Brief</h2><span class="count">${n.postings_analysed} postings analysed</span></div>
     <p class="sub">${esc(b.role)} · ${esc(b.location)} · generated ${new Date(b.generated_at).toLocaleString()}</p>
 
-    <div class="card outlook"><span class="tag ${outlookCls}">${esc(b.hiring_outlook.label)}</span><p>${esc(b.hiring_outlook.reason)}</p></div>
-    <div class="card"><h3>Summary</h3><p style="margin:0">${esc(b.summary)}</p></div>
+    <div class="card outlook" ${fa(`Hiring outlook: ${b.hiring_outlook.label}`, "Brief")}><span class="tag ${outlookCls}">${esc(b.hiring_outlook.label)}</span><p>${esc(b.hiring_outlook.reason)}</p></div>
+    <div class="card" ${fa("Summary: " + b.summary, "Brief")}><h3>Summary</h3><p style="margin:0">${esc(b.summary)}</p></div>
 
-    <div class="stats">
+    <div class="stats" ${fa("Headline numbers: open postings, employers, median pay, pay disclosed", "Brief")}>
       <div class="stat"><div class="k">Open postings</div><div class="v">${m.relevant_postings ?? n.postings_analysed}</div><div class="n">${m.posted_last_7d ?? "?"} in the last 7 days</div></div>
       <div class="stat"><div class="k">Employers hiring</div><div class="v">${m.distinct_employers ?? "?"}</div><div class="n">distinct companies</div></div>
       <div class="stat"><div class="k">Median pay</div><div class="v" title="${esc(money(sal.median, sal.currency))}">${compact(sal.median, sal.currency)}</div><div class="n">${sal.period || ""}, from ${sal.disclosed_count ?? 0} posting${sal.disclosed_count === 1 ? "" : "s"}${(sal.disclosed_count ?? 0) < 10 ? " (thin data)" : ""}</div></div>
@@ -387,33 +723,33 @@ function showBrief(data) {
 
     <div class="card">
       <div class="stage-head" style="margin-bottom:14px"><h3 style="margin:0">Insights</h3><span class="count">${b.insights.length}</span></div>
-      ${b.insights.map(i => `<div class="insight"><div>
+      ${b.insights.map(i => `<div class="insight" ${fa(i.finding, "Insights")}><div>
           <div class="row"><span class="tag ${i.confidence}">${i.confidence}</span><span class="tag dim">${esc(i.dimension)}</span></div>
           <p>${esc(i.finding)}</p></div><span class="count">${i.postings_count} postings</span></div>`).join("")}
     </div>
 
     <div class="grid2">
-      <div class="card"><h3>Recommendations</h3><dl class="rec">
+      <div class="card" ${fa(`Recommendations: ${r.job_title} · ${band}`, "Brief")}><h3>Recommendations</h3><dl class="rec">
         <dt>Job title to advertise</dt><dd>${esc(r.job_title)}</dd>
         <dt>Salary band</dt><dd>${esc(band)}${r.salary_band ? `<br><span class="hint" style="font-weight:400;color:var(--muted);font-size:13px">${esc(r.salary_band.basis)}</span>` : ""}</dd>
         <dt>Lead the job description with</dt><dd><div class="chips">${r.lead_skills.map(s => `<span class="tag plain">${esc(s)}</span>`).join("") || "n/a"}</div></dd>
       </dl></div>
       <div class="card"><h3>Top skills</h3>
         <p class="hint" style="margin:-6px 0 12px;color:var(--muted);font-size:13px">Postings mentioning each skill, of ${m.postings_listing_skills ?? "?"} that list skills</p>
-        <div class="bars">${(m.top_skills || []).slice(0, 8).map(s => `<div class="bar"><span title="${esc(s.name)}">${esc(s.name)}</span>
+        <div class="bars">${(m.top_skills || []).slice(0, 8).map(s => `<div class="bar" ${fa(`${s.name} · ${s.count} postings`, "Skills")}><span title="${esc(s.name)}">${esc(s.name)}</span>
           <div class="track"><div class="fill" style="width:${(s.count / maxSkill) * 100}%"></div></div><b>${s.count}</b></div>`).join("") || "<p>No skills found.</p>"}</div>
       </div>
     </div>
 
     <div class="card"><h3>Top hiring employers</h3>
-      <ol class="emp">${(m.top_employers || []).map(e => `<li><span class="name">${esc(e.name)}</span><span class="count">${e.count} posting${e.count === 1 ? "" : "s"}</span></li>`).join("") || "<li>n/a</li>"}</ol></div>
+      <ol class="emp">${(m.top_employers || []).map(e => `<li ${fa(`${e.name} · ${e.count} postings`, "Employers")}><span class="name">${esc(e.name)}</span><span class="count">${e.count} posting${e.count === 1 ? "" : "s"}</span></li>`).join("") || "<li>n/a</li>"}</ol></div>
 
-    <div class="card"><details class="notes"><summary>Run notes</summary>
-      <h4>Questions asked</h4>${n.clarifications.length ? n.clarifications.map(q => `<div class="qa"><b>Q:</b> ${esc(q.question)}<br><b>A:</b> ${esc(q.answer)}</div>`).join("") : "<p>None: the request was clear.</p>"}
-      <h4>Searches run (${n.searches_run.length})</h4><ul>${n.searches_run.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+    <div class="card"><details class="notes" ${fa("Run notes: questions, searches, assumptions, errors", "Brief")}><summary>Run notes</summary>
+      <h4>Questions asked</h4>${n.clarifications.length ? n.clarifications.map(q => `<div class="qa" ${fa(`Q: ${q.question} A: ${q.answer}`, "Run notes")}><b>Q:</b> ${esc(q.question)}<br><b>A:</b> ${esc(q.answer)}</div>`).join("") : "<p>None: the request was clear.</p>"}
+      <h4>Searches run (${n.searches_run.length})</h4><ul>${n.searches_run.map(s => `<li ${fa("Search: " + s, "Run notes")}>${esc(s)}</li>`).join("")}</ul>
       <h4>Postings</h4><p style="margin:0">Fetched ${n.postings_fetched}, analysed ${n.postings_analysed}, broadened retries ${n.retries}</p>
-      ${n.assumptions.length ? `<h4>Assumptions</h4><ul>${n.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
-      ${n.errors.length ? `<h4>Errors handled</h4><ul>${n.errors.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : ""}
+      ${n.assumptions.length ? `<h4>Assumptions</h4><ul>${n.assumptions.map(a => `<li ${fa("Assumption: " + a, "Run notes")}>${esc(a)}</li>`).join("")}</ul>` : ""}
+      ${n.errors.length ? `<h4>Errors handled</h4><ul>${n.errors.map(a => `<li ${fa("Error handled: " + a, "Run notes")}>${esc(a)}</li>`).join("")}</ul>` : ""}
     </details></div>
 
     <div class="row">
@@ -421,28 +757,174 @@ function showBrief(data) {
       <button class="btn ghost" id="dlm" type="button">Download Markdown</button>
       <button class="btn ghost" id="again" type="button">New search</button>
     </div>`;
-  const dl = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); };
-  $("dlj").onclick = () => dl("brief.json", JSON.stringify(lastData.brief, null, 2), "application/json");
-  $("dlm").onclick = () => dl("brief.md", lastData.brief_markdown, "text/markdown");
-  $("again").onclick = () => { $("role").focus(); window.scrollTo({ top: 0 }); };
+  $("stage").scrollTop = 0;
+  $("dlj").onclick = downloadJson; $("dlm").onclick = downloadMd;
+  $("again").onclick = newSearch;
 }
+const dl = (name, text, type) => { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type })); a.download = name; a.click(); };
+const downloadJson = () => lastData && dl("brief.json", JSON.stringify(lastData.brief, null, 2), "application/json");
+const downloadMd = () => lastData && dl("brief.md", lastData.brief_markdown, "text/markdown");
+function newSearch() { goApp(); emptyStage(); setTimeout(() => $("wsRole").focus(), 50); }
 
 function emptyStage() {
   $("stage").innerHTML = `<div class="card empty-state"><h3>Your brief will appear here</h3>
-    <p>The agent clarifies the request, lets you approve its search plan, fetches real postings, then writes a brief where every number traces back to them.</p>
+    <p>Type a role and a location above. The agent clarifies the request, lets you approve its search plan, fetches real postings, then writes a brief where every number traces back to them.</p>
     <div class="steps"><span class="tag dim">Clarify</span><span class="tag dim">Plan</span><span class="tag dim">Fetch</span><span class="tag dim">Analyse</span><span class="tag dim">Brief</span></div></div>`;
 }
 
-/* ---------- start ---------- */
-$("start").onsubmit = (e) => {
-  e.preventDefault();
-  const request = [$("role").value.trim(), $("location").value.trim(), $("extra").value.trim()].filter(Boolean).join(", ");
-  if (request.length < 3) return;
+/* ---------- recent searches (saved in this browser only) ---------- */
+const HKEY = "scout_history";
+const hist = () => { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch { return []; } };
+function saveHist(list) {
+  list = list.slice(0, 12);
+  for (;;) { try { localStorage.setItem(HKEY, JSON.stringify(list)); break; }
+    catch { if (!list.some(h => h.data)) break; const i = list.map(h => !!h.data).lastIndexOf(true); delete list[i].data; } }
+  renderHist();
+}
+function remember(data) {
+  const list = hist().filter(h => h.id !== data.thread_id);
+  const e = { id: data.thread_id, request: currentRequest || "Saved search", at: Date.now(), status: data.status };
+  if (data.status === "done") {
+    e.outlook = data.brief.hiring_outlook.label; e.postings = data.brief.run_notes.postings_analysed;
+    e.data = { thread_id: data.thread_id, status: "done", brief: data.brief, metrics: data.metrics, brief_markdown: data.brief_markdown };
+  } else e.waiting = data.interrupt?.type === "clarify" ? "questions" : "plan";
+  list.unshift(e); saveHist(list);
+}
+const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+function renderHist() {
+  const list = hist();
+  $("histClear").hidden = !list.length;
+  $("hist").innerHTML = list.length ? list.map(h => `<li>
+      <button type="button" class="open ${h.id === threadId ? "cur" : ""}" data-open="${esc(h.id)}" ${fa(h.request, "Recent searches")}>
+        <span class="t">${esc(h.request)}</span>
+        <span class="s">${h.status === "done" ? `${esc(h.outlook)} · ${h.postings} postings` : `waiting: ${esc(h.waiting)}`} · ${ago(h.at)}</span></button>
+      <button type="button" class="del" data-del="${esc(h.id)}" aria-label="Remove ${esc(h.request)}">×</button></li>`).join("")
+    : `<li><p class="hist-empty">Your searches appear here, so you can reopen a brief without running it again.</p></li>`;
+  if (running) lockables().forEach(b => b.disabled = true);
+}
+$("hist").addEventListener("click", async (e) => {
+  const del = e.target.closest("[data-del]"), open = e.target.closest("[data-open]");
+  if (del) return saveHist(hist().filter(h => h.id !== del.dataset.del));
+  if (!open || running) return;
+  const h = hist().find(x => x.id === open.dataset.open); if (!h) return;
+  currentRequest = h.request; threadId = h.id; started = Date.now(); $("log").innerHTML = "";
+  log(`Reopened: ${h.request}`);
+  if (h.status === "done" && h.data) { showBrief(h.data, true); renderHist(); return; }
+  try {
+    const res = await fetch(`/api/runs/${encodeURIComponent(h.id)}`);
+    if (!res.ok) throw new Error(res.status === 404 ? "This run is no longer stored on the server." : res.statusText);
+    show(await res.json());
+  } catch (err) { log(err.message, "err"); $("stage").innerHTML = `<div class="card error-box"><h3>Couldn't reopen it</h3><p>${esc(err.message)}</p></div>`; }
+});
+$("histClear").onclick = () => { localStorage.removeItem(HKEY); renderHist(); };
+
+/* ---------- start a run ---------- */
+function startRun(role, loc, extra) {
+  const request = [role, loc, extra].map(s => s.trim()).filter(Boolean).join(", ");
+  if (request.length < 3 || running) return;
+  $("wsRole").value = role; $("wsLoc").value = loc; $("wsExtra").value = extra;
+  goApp(); currentRequest = request;
   started = Date.now(); $("log").innerHTML = ""; log(`Request: ${request}`);
   stream("/api/runs/stream", { request, user_id: userId });
-};
-document.querySelectorAll(".examples button").forEach(b => b.onclick = () => { $("role").value = b.dataset.role; $("location").value = b.dataset.loc; $("role").focus(); });
-emptyStage();
+}
+$("start").onsubmit = (e) => { e.preventDefault(); startRun($("role").value, $("location").value, $("extra").value); };
+$("wsStart").onsubmit = (e) => { e.preventDefault(); startRun($("wsRole").value, $("wsLoc").value, $("wsExtra").value); };
+function fillExample(role, loc) {
+  if (inApp()) { $("wsRole").value = role; $("wsLoc").value = loc; $("wsGo").focus(); return; }
+  $("role").value = role; $("location").value = loc;
+  $("top").scrollIntoView({ behavior: "smooth" }); setTimeout(() => $("go").focus({ preventScroll: true }), 350);
+}
+document.querySelectorAll(".examples button").forEach(b => b.onclick = () => fillExample(b.dataset.role, b.dataset.loc));
+document.querySelectorAll("[data-try]").forEach(b => b.onclick = () => { const [r, l] = b.dataset.try.split("|"); fillExample(r, l); });
+
+/* ---------- search palette (⌘K or /) ---------- */
+const isMac = /Mac|iPhone|iPad/.test(navigator.platform);
+$("kbdHint").textContent = isMac ? "⌘K" : "Ctrl K";
+let palItems = [], palSel = 0, palReturn = null;
+function staticActions() {
+  const a = [
+    { group: "Actions", title: "New search", sub: "workspace", run: newSearch },
+    { group: "Actions", title: inApp() ? "Go to the home page" : "Open the workspace", sub: "", run: () => { location.hash = inApp() ? "#top" : "#/app"; } },
+  ];
+  if (lastData) a.push({ group: "Actions", title: "Download brief as JSON", sub: lastData.brief.role, run: downloadJson },
+                       { group: "Actions", title: "Download brief as Markdown", sub: lastData.brief.role, run: downloadMd });
+  [["Data Analyst", "Bangalore"], ["Engineer", "Texas"], ["Registered Nurse", "London"], ["Software Engineer", "London"], ["Krankenpfleger", "München"]]
+    .forEach(([r, l]) => a.push({ group: "Actions", title: `Fill example: ${r}, ${l}`, sub: "then press Scout", run: () => fillExample(r, l) }));
+  [["how", "How it works"], ["examples", "Examples"], ["faq", "FAQ"], ["about", "Footer & links"]]
+    .forEach(([id, t]) => a.push({ group: "Sections", title: t, sub: "home page", run: () => { location.hash = "#" + id; if (location.hash === "#" + id) route(); } }));
+  a.push({ group: "Sections", title: "GitHub repository", sub: "opens in a new tab", run: () => window.open("https://github.com/Saksham-s-2024/talent-market-scout", "_blank", "noopener") });
+  return a;
+}
+function jumpTo(el) {
+  const needApp = !!el.closest("#workspace");
+  if (needApp !== inApp()) location.hash = needApp ? "#/app" : "#top";
+  setTimeout(() => {
+    el.closest("details")?.setAttribute("open", ""); if (el.tagName === "DETAILS") el.open = true;
+    el.scrollIntoView({ behavior: "smooth", block: "center" });
+    el.classList.remove("flash"); void el.offsetWidth; el.classList.add("flash");
+    if (el.matches("button, a, input, summary")) el.focus({ preventScroll: true });
+  }, needApp !== inApp() ? 120 : 30);
+}
+function collect() {
+  const seen = new Set(), items = staticActions();
+  document.querySelectorAll("[data-find]").forEach(el => {
+    const title = el.dataset.find, group = el.dataset.group || "Page", key = group + "|" + title;
+    if (!title || seen.has(key)) return; seen.add(key);
+    items.push({ group, title, sub: el.closest("#workspace") ? "workspace" : "home page", run: () => jumpTo(el) });
+  });
+  return items;
+}
+function palRender() {
+  const q = $("palInput").value.trim().toLowerCase(), words = q.split(/\s+/).filter(Boolean);
+  const all = collect();
+  palItems = (words.length ? all.filter(it => { const h = (it.title + " " + it.group).toLowerCase(); return words.every(w => h.includes(w)); })
+    .sort((a, b) => (b.title.toLowerCase().startsWith(q) - a.title.toLowerCase().startsWith(q)))
+    : all.filter(it => ["Actions", "Sections", "Recent searches"].includes(it.group))).slice(0, 60);
+  palSel = Math.min(palSel, Math.max(0, palItems.length - 1));
+  const order = [...new Set(palItems.map(i => i.group))];
+  palItems.sort((a, b) => order.indexOf(a.group) - order.indexOf(b.group));
+  let html = "", g = null;
+  palItems.forEach((it, i) => {
+    if (it.group !== g) { g = it.group; html += `<li class="pal-group" role="presentation">${esc(g)}</li>`; }
+    html += `<li class="pal-item" role="option" id="po${i}" data-i="${i}" aria-selected="${i === palSel}"><span class="pt">${esc(it.title)}</span><span class="ps">${esc(it.sub)}</span></li>`;
+  });
+  $("palList").innerHTML = html || `<li class="pal-none">Nothing matches “${esc($("palInput").value)}”.</li>`;
+  $("palInput").setAttribute("aria-activedescendant", palItems.length ? "po" + palSel : "");
+}
+function palMove(d) {
+  if (!palItems.length) return;
+  palSel = (palSel + d + palItems.length) % palItems.length;
+  $("palList").querySelectorAll(".pal-item").forEach(li => li.setAttribute("aria-selected", String(+li.dataset.i === palSel)));
+  $("po" + palSel)?.scrollIntoView({ block: "nearest" });
+  $("palInput").setAttribute("aria-activedescendant", "po" + palSel);
+}
+function openPalette() { palReturn = document.activeElement; $("palette").hidden = false; $("palInput").value = ""; palSel = 0; palRender(); $("palInput").focus(); }
+function closePalette(restore = true) { $("palette").hidden = true; if (restore) palReturn?.focus?.(); }
+function palRun(i) { const it = palItems[i]; if (!it) return; closePalette(false); it.run(); }
+$("openPalette").onclick = openPalette;
+$("palInput").addEventListener("input", () => { palSel = 0; palRender(); });
+$("palInput").addEventListener("keydown", (e) => {
+  if (e.key === "ArrowDown") { e.preventDefault(); palMove(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); palMove(-1); }
+  else if (e.key === "Enter") { e.preventDefault(); palRun(palSel); }
+  else if (e.key === "Escape") { e.preventDefault(); closePalette(); }
+});
+$("palList").addEventListener("click", (e) => { const li = e.target.closest(".pal-item"); if (li) palRun(+li.dataset.i); });
+$("palette").addEventListener("mousedown", (e) => { if (e.target.id === "palette") closePalette(); });
+document.addEventListener("keydown", (e) => {
+  const typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName) || document.activeElement?.isContentEditable;
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("palette").hidden ? openPalette() : closePalette(); }
+  else if (e.key === "/" && !typing && $("palette").hidden) { e.preventDefault(); openPalette(); }
+});
+
+/* ---------- gentle reveal on scroll ---------- */
+const io = "IntersectionObserver" in window ? new IntersectionObserver((entries) => entries.forEach(en => {
+  if (en.isIntersecting) { en.target.classList.add("in"); io.unobserve(en.target); }
+}), { threshold: 0.12 }) : null;
+document.querySelectorAll(".reveal").forEach(el => io ? io.observe(el) : el.classList.add("in"));
+
+/* ---------- boot ---------- */
+emptyStage(); renderHist(); route();
 </script>
 </body>
 </html>
