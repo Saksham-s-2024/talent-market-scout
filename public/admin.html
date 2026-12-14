@@ -7,257 +7,365 @@
 <title>Admin · Talent Market Scout</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
+  /* Same palette as the main site; softer dashboard layout */
   :root {
-    --paper: #FFF8EC; --paper-2: #F4EAD5; --ink: #1B1B1F; --muted: #5B5A60;
-    --coral: #E8584F; --coral-dark: #C9443C; --blue: #2D5BD7; --navy: #2F3E7A;
-    --green: #2F9E62; --amber: #E99A2C; --grey: #A3A3AD; --grid: #E3D9C4;
-    --line: 2.5px solid var(--ink); --shadow: 5px 5px 0 var(--ink); --shadow-sm: 3px 3px 0 var(--ink); --radius: 4px;
+    --paper: #FFF8EC; --paper-2: #F4EAD5; --ink: #1B1B1F; --muted: #6E6C72;
+    --coral: #E8584F; --blue: #2D5BD7; --navy: #2F3E7A; --green: #2F9E62; --amber: #E99A2C; --grey: #A3A3AD;
+    --bg: #EFE6D3; --card: #FFFCF6; --hair: #EADFCB; --grid: #EFE5D2;
+    --radius: 22px; --soft: 0 1px 2px rgba(27,27,31,.04), 0 8px 24px rgba(47,62,122,.06);
   }
   * { box-sizing: border-box; }
-  body {
-    margin: 0; color: var(--ink); font: 15px/1.5 "Space Grotesk", system-ui, sans-serif;
-    background-color: #E6E0D2;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .09 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    padding: 28px 20px 60px;
-  }
-  :focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 "Space Grotesk", system-ui, sans-serif; }
+  :focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; border-radius: 8px; }
   .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-  .frame { max-width: 1240px; margin: 0 auto; background: var(--paper); border: var(--line); box-shadow: 8px 8px 0 var(--ink); }
+  button { font: 600 14px "Space Grotesk", sans-serif; color: var(--ink); cursor: pointer; border: 0; }
+  input { font: 500 15px "Space Grotesk", sans-serif; color: var(--ink); }
 
-  .topbar { display: flex; align-items: center; gap: 20px; padding: 14px 28px; background: var(--paper-2); border-bottom: var(--line); flex-wrap: wrap; }
-  .logo { font: 800 15px/0.95 "Unbounded", sans-serif; color: var(--blue); text-decoration: none; }
-  .logo span { display: block; }
-  .crumb { font: 700 13px "Space Mono", monospace; text-transform: uppercase; }
-  .crumb b { color: var(--coral); }
-  .spacer { flex: 1; }
-  .pill { display: inline-flex; align-items: center; gap: 8px; font: 700 12px "Space Mono", monospace; border: 2px solid var(--ink); padding: 4px 10px; background: var(--paper); box-shadow: 2px 2px 0 var(--ink); text-transform: uppercase; }
-  .dot { width: 9px; height: 9px; border-radius: 50%; background: var(--green); border: 1.5px solid var(--ink); }
-  .pill.busy .dot { background: var(--amber); animation: blink 1s steps(2) infinite; }
-  .pill.bad .dot { background: var(--coral); }
-  @keyframes blink { 50% { opacity: .25; } }
+  .shell { max-width: 1320px; margin: 0 auto; padding: 28px 28px 48px; }
 
-  button, .btn { font: 700 14px "Space Grotesk", sans-serif; color: var(--ink); background: #fff; border: var(--line); border-radius: var(--radius); padding: 8px 14px; box-shadow: var(--shadow-sm); cursor: pointer; }
-  button:hover { transform: translate(-1px, -1px); box-shadow: 4px 4px 0 var(--ink); }
-  button:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
-  button.primary { background: var(--coral); color: #fff; }
-  input { font: 500 15px "Space Grotesk", sans-serif; border: var(--line); border-radius: var(--radius); padding: 11px 13px; box-shadow: var(--shadow-sm); background: #fff; width: 100%; }
+  /* header */
+  header.top { display: flex; align-items: center; gap: 18px; margin-bottom: 26px; flex-wrap: wrap; }
+  .mark { width: 54px; height: 54px; display: grid; place-items: center; flex: none; }
+  .hello h1 { font: 600 26px/1.15 "Unbounded", sans-serif; margin: 0; letter-spacing: -.01em; }
+  .hello h1 em { font-style: normal; color: var(--coral); }
+  .hello p { margin: 4px 0 0; color: var(--muted); }
+  .grow { flex: 1; }
+  .search { position: relative; width: min(340px, 100%); }
+  .search input { width: 100%; border: 0; background: var(--card); border-radius: 999px; padding: 14px 60px 14px 22px; box-shadow: var(--soft); }
+  .search input::placeholder { color: #9A97A0; }
+  .search span { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); width: 40px; height: 40px; border-radius: 50%; background: var(--ink); display: grid; place-items: center; }
+  .round { width: 50px; height: 50px; border-radius: 50%; background: var(--card); box-shadow: var(--soft); display: grid; place-items: center; position: relative; }
+  .round:hover { background: #fff; }
+  .round .badge { position: absolute; top: 12px; right: 13px; width: 9px; height: 9px; border-radius: 50%; background: var(--green); border: 2px solid var(--card); }
+  .round.busy .badge { background: var(--amber); }
+  .round.bad .badge { background: var(--coral); }
 
-  main { padding: 26px 28px 34px; }
-  h1 { font: 700 30px/1.1 "Unbounded", sans-serif; margin: 0; }
-  h1 em { font-style: normal; color: var(--coral); }
-  h2 { font: 700 16px/1.2 "Unbounded", sans-serif; margin: 0; }
-  .sub { color: var(--muted); font-size: 14px; margin: 2px 0 0; }
+  /* layout */
+  .layout { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 22px; align-items: start; }
+  aside.rail { position: sticky; top: 24px; background: var(--card); border-radius: 999px; box-shadow: var(--soft); padding: 10px 8px; display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 560px; }
+  .rail a, .rail button { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; color: var(--muted); background: none; }
+  .rail a:hover, .rail button:hover { background: var(--paper-2); color: var(--ink); }
+  .rail a.on { background: var(--ink); color: var(--paper); }
+  .rail .push { flex: 1; }
+  .avatar { width: 42px; height: 42px; border-radius: 50%; background: var(--navy); color: var(--paper); display: grid; place-items: center; font: 700 13px "Unbounded"; }
 
-  .filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 22px 0 22px; }
-  .seg { display: inline-flex; border: var(--line); box-shadow: var(--shadow-sm); border-radius: var(--radius); overflow: hidden; }
-  .seg button { border: 0; border-right: 2px solid var(--ink); box-shadow: none; border-radius: 0; padding: 8px 14px; background: #fff; }
-  .seg button:last-child { border-right: 0; }
-  .seg button:hover { transform: none; box-shadow: none; background: var(--paper-2); }
+  .row { display: grid; gap: 20px; margin-bottom: 20px; }
+  .r-kpi { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .r-main { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .r-three { grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .r-split { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .card { background: var(--card); border-radius: var(--radius); box-shadow: var(--soft); padding: 22px 24px; min-width: 0; }
+  .card h2 { font: 700 17px/1.2 "Space Grotesk", sans-serif; margin: 0; }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+  .hint { color: var(--muted); font-size: 12.5px; }
+
+  /* filters */
+  .filters { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .seg { display: inline-flex; background: var(--card); border-radius: 999px; padding: 4px; box-shadow: var(--soft); }
+  .seg button { background: none; padding: 8px 16px; border-radius: 999px; color: var(--muted); }
   .seg button[aria-pressed="true"] { background: var(--ink); color: var(--paper); }
+  .chk { display: inline-flex; align-items: center; gap: 8px; font-size: 13.5px; color: var(--muted); }
+  .chk input { accent-color: var(--navy); width: 16px; height: 16px; }
   .meta { font: 400 12px "Space Mono", monospace; color: var(--muted); }
-  label.chk { display: inline-flex; gap: 6px; align-items: center; font-size: 14px; font-weight: 600; }
-  label.chk input { width: auto; box-shadow: none; }
 
-  .card { background: #fff; border: var(--line); box-shadow: var(--shadow); padding: 18px 20px; min-width: 0; }
-  .card-head { display: flex; justify-content: space-between; align-items: baseline; gap: 10px; margin-bottom: 12px; flex-wrap: wrap; }
-  .card-head .meta { text-align: right; }
+  /* KPI cards */
+  .kpi { display: flex; align-items: center; gap: 12px; padding: 18px 18px; min-height: 104px; }
+  .kpi .ico { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; flex: none; background: var(--paper-2); color: var(--navy); }
+  .kpi .txt { flex: 1; min-width: 0; }
+  .kpi .k { color: var(--muted); font-size: 14px; white-space: nowrap; }
+  .kpi .v { font: 700 26px/1.15 "Space Grotesk", sans-serif; letter-spacing: -.01em; }
+  .kpi .s { font-size: 12px; color: var(--muted); line-height: 1.35; }
+  .kpi svg.spark { width: 64px; height: 40px; flex: none; overflow: visible; align-self: center; }
+  .kpi .ico + .txt { min-width: 0; }
+  .kpi.hero { background: linear-gradient(135deg, var(--navy), #3E4F94); color: var(--paper); }
+  .kpi.hero .k, .kpi.hero .s { color: #D6DBF2; }
+  .kpi.hero .bar { height: 6px; border-radius: 6px; background: rgba(255,248,236,.25); margin-top: 8px; overflow: hidden; }
+  .kpi.hero .bar div { height: 100%; background: var(--paper); border-radius: 6px; }
+  .kpi.hero.hot .bar div { background: var(--coral); }
 
-  .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin-bottom: 22px; }
-  .kpi { background: #fff; border: var(--line); box-shadow: var(--shadow-sm); padding: 14px 16px; }
-  .kpi .k { font: 700 11px "Space Mono", monospace; text-transform: uppercase; color: var(--muted); }
-  .kpi .v { font: 800 30px/1.1 "Unbounded", sans-serif; margin: 6px 0 2px; }
-  .kpi .s { font-size: 13px; color: var(--muted); }
-  .meter { height: 12px; border: 2px solid var(--ink); background: var(--paper); margin-top: 8px; }
-  .meter > div { height: 100%; background: var(--blue); }
-  .meter.hot > div { background: var(--coral); }
-
-  .grid2 { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
-  .grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin-bottom: 18px; }
-  .grid2b { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 18px; margin-bottom: 18px; }
-
-  .legend { display: flex; gap: 16px; font-size: 13px; font-weight: 600; }
+  /* stat chips inside the activity card */
+  .chips { display: flex; gap: 14px; flex-wrap: wrap; margin: 2px 0 8px; }
+  .chip { background: #fff; border-radius: 14px; box-shadow: 0 6px 18px rgba(47,62,122,.08); padding: 10px 14px; min-width: 150px; }
+  .chip .k { font-size: 11.5px; color: var(--muted); }
+  .chip .v { font: 700 19px "Space Grotesk"; display: flex; align-items: center; gap: 8px; }
+  .delta { font: 600 11px "Space Grotesk"; padding: 2px 8px; border-radius: 999px; }
+  .delta.up { background: #E3F3EA; color: #1F7A49; }
+  .delta.down { background: #FCE6E4; color: #B23A33; }
+  .delta.flat { background: var(--paper-2); color: var(--muted); }
+  .ontrack { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; color: var(--green); }
+  .ontrack.off { color: var(--coral); }
+  .legend { display: flex; gap: 14px; font-size: 12.5px; color: var(--muted); }
   .legend span { display: inline-flex; align-items: center; gap: 6px; }
-  .legend i { width: 12px; height: 12px; border: 1.5px solid var(--ink); display: inline-block; }
+  .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 
   svg.chart { width: 100%; height: auto; display: block; overflow: visible; }
   svg.chart text { font: 400 11px "Space Mono", monospace; fill: var(--muted); }
-  svg.chart .bar { cursor: default; }
-  svg.chart .hit:hover + .bar, svg.chart .bar:hover { filter: brightness(1.12); }
-  svg.chart .hit { fill: transparent; }
-  svg.chart .hit:focus { outline: none; }
-  svg.chart .hit:focus + .bar { stroke: var(--ink); stroke-width: 2; }
+  svg.chart .bar:hover { filter: brightness(1.1); }
+  .hit { fill: transparent; }
 
-  .hbars { display: grid; gap: 9px; }
-  .hrow { display: grid; grid-template-columns: minmax(0, 1fr) 46px; gap: 4px 10px; align-items: center; font-size: 14px; }
-  .hrow .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-  .hrow .num { font: 700 13px "Space Mono", monospace; text-align: right; grid-row: span 2; }
-  .hrow .track { height: 12px; background: var(--paper); border: 2px solid var(--ink); }
-  .hrow .fill { height: 100%; background: var(--blue); border-right: 2px solid var(--ink); }
-  .hrow .fill.zero { border-right: 0; }
-  .empty { color: var(--muted); font-size: 14px; padding: 12px 0; }
+  /* gauge */
+  .gauge { text-align: center; }
+  .gauge .big { font: 700 30px "Space Grotesk"; color: var(--navy); margin: 2px 0 0; }
+  .gauge p { color: var(--muted); font-size: 13.5px; margin: 6px 0 0; }
 
-  .tag { display: inline-block; font: 700 11px "Space Grotesk"; padding: 2px 8px; border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); white-space: nowrap; }
-  .t-done, .t-Favourable { background: var(--green); color: #fff; }
-  .t-Competitive, .t-needs_input { background: var(--amber); color: var(--ink); }
-  .t-Hard-to-fill, .t-error { background: var(--coral); color: #fff; }
-  .t-running { background: var(--paper-2); }
+  /* health card */
+  .health { text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .health .badge-big { width: 78px; height: 78px; border-radius: 50%; background: var(--paper-2); display: grid; place-items: center; margin: 4px 0 10px; }
+  .health h3 { margin: 0; font: 700 18px "Space Grotesk"; }
+  .health .sub { color: var(--muted); font-size: 13px; }
+  .trio { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; width: 100%; margin-top: 18px; }
+  .trio .k { color: var(--muted); font-size: 12px; }
+  .trio .v { font: 700 22px "Space Grotesk"; }
 
-  .tablewrap { overflow-x: auto; border: var(--line); box-shadow: var(--shadow); background: #fff; }
+  /* lists */
+  .hbars { display: grid; gap: 12px; }
+  .hrow { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; font-size: 14px; border-radius: 10px; }
+  .hrow .lbl { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hrow .num { font-weight: 700; text-align: right; }
+  .hrow .track { grid-column: 1 / -1; height: 8px; border-radius: 8px; background: var(--paper-2); overflow: hidden; }
+  .hrow .fill { height: 100%; border-radius: 8px; background: var(--blue); }
+  .empty { color: var(--muted); font-size: 14px; padding: 10px 0; }
+
+  .feed { display: grid; gap: 14px; }
+  .feed .it { display: grid; grid-template-columns: 4px minmax(0, 1fr) auto; gap: 12px; align-items: center; }
+  .feed .stripe { width: 4px; height: 36px; border-radius: 4px; background: var(--navy); }
+  .feed .t { font-weight: 600; font-size: 14px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .feed .w { color: var(--muted); font-size: 12px; }
+
+  .pill { display: inline-block; font: 600 11.5px "Space Grotesk"; padding: 3px 10px; border-radius: 999px; white-space: nowrap; }
+  .p-done, .p-Favourable { background: #E3F3EA; color: #1F7A49; }
+  .p-needs_input, .p-Competitive { background: #FCF0DC; color: #96600F; }
+  .p-error, .p-Hard-to-fill { background: #FCE6E4; color: #B23A33; }
+  .p-running { background: #E6EBFA; color: var(--navy); }
+
+  /* table */
+  .tablewrap { overflow-x: auto; }
   table { border-collapse: collapse; width: 100%; font-size: 13.5px; }
-  th, td { border-bottom: 2px solid var(--paper-2); padding: 9px 12px; text-align: left; vertical-align: top; }
-  th { background: var(--paper-2); font: 700 11px "Space Mono", monospace; text-transform: uppercase; border-bottom: var(--line); position: sticky; top: 0; white-space: nowrap; }
-  td.num { font-family: "Space Mono", monospace; text-align: right; white-space: nowrap; }
+  th { text-align: left; color: var(--muted); font-weight: 600; font-size: 12px; padding: 10px 12px; border-bottom: 1px solid var(--hair); white-space: nowrap; }
+  td { padding: 12px; border-bottom: 1px solid var(--hair); vertical-align: top; }
+  tbody tr:last-child td { border-bottom: 0; }
+  tbody tr:hover td { background: #FFF8EC; }
+  td.num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
   td .small { color: var(--muted); font-size: 12px; }
-  tbody tr:hover { background: #FFFBF3; }
-  details.tbl summary { cursor: pointer; font-weight: 700; font-size: 13px; margin-top: 10px; }
-  details.tbl table { margin-top: 8px; border: 2px solid var(--ink); }
+  .ghost { background: var(--paper-2); padding: 8px 14px; border-radius: 999px; }
+  .ghost:hover { background: var(--hair); }
+  .primary { background: var(--navy); color: var(--paper); padding: 11px 20px; border-radius: 12px; box-shadow: 0 8px 18px rgba(47,62,122,.25); }
+  .primary:hover { background: #26336A; }
+  details.tbl summary { cursor: pointer; font-size: 13px; color: var(--muted); margin-top: 8px; }
+  details.tbl table { margin-top: 6px; }
 
-  #tip { position: fixed; pointer-events: none; z-index: 50; background: var(--ink); color: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--coral); padding: 8px 11px; font-size: 13px; display: none; min-width: 120px; }
-  #tip .t { font: 700 11px "Space Mono", monospace; text-transform: uppercase; opacity: .75; margin-bottom: 3px; }
+  #tip { position: fixed; pointer-events: none; z-index: 50; background: var(--ink); color: var(--paper); border-radius: 12px; padding: 9px 12px; font-size: 13px; display: none; min-width: 130px; box-shadow: 0 10px 24px rgba(0,0,0,.18); }
+  #tip .t { font-size: 11.5px; opacity: .7; margin-bottom: 4px; }
   #tip .r { display: flex; align-items: center; gap: 8px; }
-  #tip .r b { font: 700 15px "Space Grotesk"; }
-  #tip .r i { width: 12px; height: 3px; display: inline-block; }
+  #tip .r b { font-size: 15px; }
+  #tip .r i { width: 12px; height: 3px; border-radius: 2px; display: inline-block; }
 
-  .login { max-width: 440px; margin: 70px auto; }
-  .login p { color: var(--muted); }
-  .err { color: var(--coral-dark); font-weight: 700; margin-top: 10px; min-height: 1.4em; }
-  .loading { opacity: .5; transition: opacity .2s; }
+  /* login */
+  .login { max-width: 460px; margin: 60px auto; text-align: center; padding: 36px 34px; }
+  .login h2 { font: 600 22px "Unbounded", sans-serif; margin: 10px 0 6px; }
+  .login p { color: var(--muted); margin: 0 0 20px; }
+  .login input { width: 100%; border: 1.5px solid var(--hair); background: #fff; border-radius: 14px; padding: 14px 16px; margin-bottom: 14px; }
+  .err { color: #B23A33; font-weight: 600; margin-top: 12px; min-height: 1.4em; }
+  .loading { opacity: .55; transition: opacity .2s; }
 
-  @media (max-width: 960px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } .grid2, .grid3, .grid2b { grid-template-columns: 1fr; } }
+  @media (max-width: 1100px) { .r-kpi { grid-template-columns: repeat(2, minmax(0, 1fr)); } .r-main, .r-three { grid-template-columns: 1fr 1fr; } .r-main > :first-child, .r-three > :first-child { grid-column: 1 / -1; } }
+  @media (max-width: 720px) { .layout { grid-template-columns: 1fr; } aside.rail { display: none; } .r-kpi, .r-main, .r-three, .r-split { grid-template-columns: 1fr; } }
 </style>
 </head>
 <body>
-<div class="frame">
-  <header class="topbar">
-    <a class="logo" href="/"><span>Talent</span><span>Scout</span></a>
-    <span class="crumb">/ <b>Admin</b> · activity monitor</span>
-    <span class="spacer"></span>
-    <span id="status" class="pill" role="status"><span class="dot"></span><span id="statusText">Locked</span></span>
-    <button id="signout" hidden>Sign out</button>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-grid" viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M5 19V11M10 19V6M15 19v-9M20 19v-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6-5.6-6-10.5A6 6 0 0 1 18 10.5C18 15.4 12 21 12 21Z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="12" cy="10.5" r="2.2" fill="none" stroke="currentColor" stroke-width="2"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="M8 3v4M16 3v4M8 11h8M8 15h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M3 19c.7-3.2 3-5 6-5s5.3 1.8 6 5M16 5.2a3 3 0 0 1 0 5.6M17.5 14c1.9.5 3.1 2 3.5 4.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10.2 8.8v6.4l5-3.2z" fill="currentColor"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M10 12h5M10 16h5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M19 8a7.5 7.5 0 1 0 .9 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path d="M19.5 3.5V8.5h-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M14 5H6v14h8M10 12h10M17 8.5 20.5 12 17 15.5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="m20 20-4.5-4.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+  <symbol id="i-pulse" viewBox="0 0 24 24"><path d="M3 12h4l2.5-6 5 12 2.5-6h4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 11 12 4l8 7v9h-5v-6H9v6H4z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></symbol>
+</svg>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+  <linearGradient id="areaBlue" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2D5BD7" stop-opacity=".18"/><stop offset="1" stop-color="#2D5BD7" stop-opacity="0"/></linearGradient>
+  <linearGradient id="gaugeGrad" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#2F3E7A"/><stop offset="1" stop-color="#2D5BD7"/></linearGradient>
+</defs></svg>
+
+<div class="shell">
+  <header class="top">
+    <a class="mark" href="/" aria-label="Back to Talent Market Scout">
+      <svg viewBox="0 0 48 48" width="48" height="48" aria-hidden="true"><g stroke="#2F3E7A" stroke-width="4.5" stroke-linecap="round">
+        <path d="M24 4v9M24 35v9M4 24h9M35 24h9M9.9 9.9l6.4 6.4M31.7 31.7l6.4 6.4M9.9 38.1l6.4-6.4M31.7 16.3l6.4-6.4"/></g>
+        <circle cx="24" cy="24" r="5" fill="#E8584F"/></svg>
+    </a>
+    <div class="hello">
+      <h1>Hello, <em>Admin!</em></h1>
+      <p>Explore who uses Talent Market Scout, and what they search for</p>
+    </div>
+    <div class="grow"></div>
+    <label class="search" id="searchBox" hidden>
+      <span class="sr-only">Search runs</span>
+      <input id="q" type="search" placeholder="Search runs, roles, places…" autocomplete="off">
+      <span aria-hidden="true"><svg width="18" height="18" style="color:#FFF8EC"><use href="#i-search"/></svg></span>
+    </label>
+    <button class="round" id="refreshBtn" title="Refresh now" aria-label="Refresh now" hidden><svg width="22" height="22"><use href="#i-refresh"/></svg><span class="badge" id="liveDot"></span></button>
+    <button class="round" id="signout" title="Sign out" aria-label="Sign out" hidden><svg width="22" height="22"><use href="#i-out"/></svg></button>
   </header>
 
-  <section id="login" class="login card" hidden>
+  <section id="login" class="card login" hidden>
+    <svg viewBox="0 0 48 48" width="64" height="64" aria-hidden="true"><g stroke="#2F3E7A" stroke-width="4" stroke-linecap="round" fill="none">
+      <rect x="11" y="21" width="26" height="19" rx="5"/><path d="M17 21v-5a7 7 0 0 1 14 0v5"/></g><circle cx="24" cy="30.5" r="2.6" fill="#E8584F"/></svg>
     <h2>Admin sign-in</h2>
     <p>Enter the <code>ADMIN_TOKEN</code> set on the server. It's kept only in this browser tab.</p>
     <form id="loginForm">
       <label class="sr-only" for="token">Admin token</label>
       <input id="token" type="password" autocomplete="current-password" placeholder="Admin token" required>
-      <div style="margin-top:14px"><button class="primary" type="submit">Unlock dashboard</button></div>
+      <button class="primary" type="submit">Unlock dashboard</button>
       <div id="loginErr" class="err" role="alert"></div>
     </form>
   </section>
 
-  <main id="dash" hidden>
-    <h1>Who's using <em>Scout</em>, and for what</h1>
-    <p class="sub">Anonymous browser ids only: no names, no IP addresses. Times are UTC.</p>
+  <div class="layout" id="dash" hidden>
+    <aside class="rail" aria-label="Sections">
+      <a href="#overview" class="on" title="Overview" aria-label="Overview"><svg width="22" height="22" fill="currentColor"><use href="#i-grid"/></svg></a>
+      <a href="#activity" title="Activity" aria-label="Activity"><svg width="22" height="22"><use href="#i-chart"/></svg></a>
+      <a href="#searches" title="What people search" aria-label="What people search"><svg width="22" height="22"><use href="#i-pin"/></svg></a>
+      <a href="#runs" title="All runs" aria-label="All runs"><svg width="22" height="22"><use href="#i-list"/></svg></a>
+      <span class="push"></span>
+      <a href="/" title="Open the app" aria-label="Open the app"><svg width="22" height="22"><use href="#i-home"/></svg></a>
+      <button id="signout2" title="Sign out" aria-label="Sign out"><svg width="22" height="22"><use href="#i-out"/></svg></button>
+      <div class="avatar" title="Admin">AD</div>
+    </aside>
 
-    <div class="filters">
-      <div class="seg" role="group" aria-label="Date range">
-        <button data-days="1">Today</button><button data-days="7" aria-pressed="true">7 days</button>
-        <button data-days="30">30 days</button><button data-days="90">90 days</button><button data-days="">All time</button>
+    <main id="content">
+      <div class="filters" id="overview">
+        <div class="seg" role="group" aria-label="Date range">
+          <button data-days="1">Today</button><button data-days="7" aria-pressed="true">7 days</button>
+          <button data-days="30">30 days</button><button data-days="90">90 days</button><button data-days="">All time</button>
+        </div>
+        <label class="chk"><input id="auto" type="checkbox" checked> Auto-refresh every 60 s</label>
+        <span class="grow"></span>
+        <span id="updated" class="meta"></span>
       </div>
-      <button id="refresh">Refresh</button>
-      <label class="chk"><input id="auto" type="checkbox" checked> Auto-refresh every 60 s</label>
-      <span class="spacer"></span>
-      <span id="updated" class="meta"></span>
-    </div>
 
-    <div id="content">
-      <div class="kpis" id="kpis"></div>
+      <div class="row r-kpi" id="kpis"></div>
 
-      <div class="grid2">
-        <div class="card">
-          <div class="card-head"><h2>Daily activity</h2>
-            <div class="legend" id="dailyLegend"></div></div>
+      <div class="row r-main" id="activity">
+        <section class="card">
+          <div class="head">
+            <h2>Activity <span id="track" class="ontrack"></span></h2>
+            <div class="legend" id="legend"></div>
+          </div>
+          <div class="chips" id="chips"></div>
           <div id="daily"></div>
-          <details class="tbl"><summary>View as table</summary><div id="dailyTable"></div></details>
-        </div>
-        <div class="card">
-          <div class="card-head"><h2>Run journey</h2><span class="meta">share of runs started</span></div>
+          <details class="tbl"><summary>View as table</summary><div id="dailyTable" class="tablewrap"></div></details>
+        </section>
+        <section class="card gauge">
+          <div class="head"><h2>Completion</h2></div>
+          <div class="hint" style="text-align:left">Runs that reached a finished brief</div>
+          <div id="gauge"></div>
+          <p id="gaugeNote"></p>
+        </section>
+        <section class="card health">
+          <div class="badge-big"><svg width="38" height="38" style="color:#2F3E7A"><use href="#i-pulse"/></svg></div>
+          <h3>Agent health</h3>
+          <div class="sub" id="healthSub"></div>
+          <div class="trio" id="trio"></div>
+        </section>
+      </div>
+
+      <div class="row r-three">
+        <section class="card">
+          <div class="head"><h2>Run journey</h2><span class="hint">share of runs started</span></div>
           <div id="funnel" class="hbars"></div>
-        </div>
-      </div>
-
-      <div class="grid2b">
-        <div class="card">
-          <div class="card-head"><h2>Runs by hour</h2><span class="meta">UTC</span></div>
-          <div id="hours"></div>
-        </div>
-        <div class="card">
-          <div class="card-head"><h2>Hiring outlook given</h2><span class="meta">completed briefs</span></div>
+        </section>
+        <section class="card">
+          <div class="head"><h2>Latest runs</h2><a href="#runs" class="hint">See all</a></div>
+          <div id="feed" class="feed"></div>
+        </section>
+        <section class="card">
+          <div class="head"><h2>Hiring outlook</h2><span class="hint">briefs</span></div>
           <div id="outlooks" class="hbars"></div>
-        </div>
+          <div class="head" style="margin:22px 0 10px"><h2>Runs by hour</h2><span class="hint">UTC</span></div>
+          <div id="hours"></div>
+        </section>
       </div>
 
-      <div class="grid3">
-        <div class="card"><div class="card-head"><h2>Top roles</h2></div><div id="roles" class="hbars"></div></div>
-        <div class="card"><div class="card-head"><h2>Top locations</h2></div><div id="locations" class="hbars"></div></div>
-        <div class="card"><div class="card-head"><h2>Countries</h2><span class="meta">Adzuna market</span></div><div id="countries" class="hbars"></div></div>
+      <div class="row r-three" id="searches">
+        <section class="card"><div class="head"><h2>Top roles</h2><span class="hint">share of runs</span></div><div id="roles" class="hbars"></div></section>
+        <section class="card"><div class="head"><h2>Top locations</h2></div><div id="locations" class="hbars"></div></section>
+        <section class="card"><div class="head"><h2>Countries</h2><span class="hint">Adzuna market</span></div><div id="countries" class="hbars"></div></section>
       </div>
 
-      <div class="card-head" style="margin-top:6px"><h2>Recent runs</h2><span><span class="meta" id="recentMeta"></span> <button id="more" hidden>Show all</button></span></div>
-      <div class="tablewrap"><table>
-        <thead><tr><th>Started</th><th>Request</th><th>Parsed as</th><th>Status</th><th>Qs</th><th>Plan</th>
-          <th>Postings</th><th>Outlook</th><th>Agent time</th><th>Visitor</th></tr></thead>
-        <tbody id="recent"></tbody>
-      </table></div>
-    </div>
-  </main>
+      <section class="card" id="runs">
+        <div class="head"><h2>All runs</h2><span><span class="meta" id="recentMeta"></span> <button class="ghost" id="more" hidden>Show all</button></span></div>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Started (UTC)</th><th>Request</th><th>Understood as</th><th>Status</th><th>Questions</th><th>Plan</th>
+            <th style="text-align:right">Postings</th><th>Outlook</th><th style="text-align:right">Agent time</th><th style="text-align:right">Visitor</th></tr></thead>
+          <tbody id="recent"></tbody>
+        </table></div>
+      </section>
+      <p class="hint" style="margin-top:14px">Anonymous browser ids only: no names, no IP addresses. Agent time counts compute only, not time spent waiting on the user.</p>
+    </main>
+  </div>
 </div>
 <div id="tip" role="tooltip"></div>
 
 <script>
 const $ = (id) => document.getElementById(id);
-const SVG = "http://www.w3.org/2000/svg";
-const COLORS = { runs: "#2D5BD7", visitors: "#E8584F" };
+const SVGNS = "http://www.w3.org/2000/svg";
+const C = { runs: "#2D5BD7", visitors: "#E8584F", navy: "#2F3E7A", grid: "#EFE5D2", track: "#F4EAD5" };
+const OUTLOOK = { Favourable: "#2F9E62", Competitive: "#E99A2C", "Hard to fill": "#E8584F" };
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const fmt = (n) => (n ?? 0).toLocaleString("en-US");
 let days = 7, timer = null, busy = false, showAll = false, last = null;
 
 /* ---------- auth ---------- */
 const token = () => sessionStorage.getItem("scout_admin") || "";
-function setStatus(kind, text) { $("status").className = "pill " + kind; $("statusText").textContent = text; }
+function live(kind) { const b = $("refreshBtn"); b.classList.remove("busy", "bad"); if (kind) b.classList.add(kind); }
 function lock(msg) {
-  sessionStorage.removeItem("scout_admin");
-  $("dash").hidden = true; $("signout").hidden = true; $("login").hidden = false;
-  $("loginErr").textContent = msg || ""; setStatus("bad", "Locked"); clearInterval(timer);
-  $("token").focus();
+  sessionStorage.removeItem("scout_admin"); clearInterval(timer);
+  $("dash").hidden = true; ["signout", "refreshBtn", "searchBox"].forEach((id) => ($(id).hidden = true));
+  $("login").hidden = false; $("loginErr").textContent = msg || ""; $("token").focus();
 }
-$("loginForm").addEventListener("submit", (e) => {
-  e.preventDefault(); sessionStorage.setItem("scout_admin", $("token").value.trim()); $("token").value = ""; load(true);
-});
+$("loginForm").addEventListener("submit", (e) => { e.preventDefault(); sessionStorage.setItem("scout_admin", $("token").value.trim()); $("token").value = ""; load(true); });
 $("signout").addEventListener("click", () => lock());
+$("signout2").addEventListener("click", () => lock());
 
 /* ---------- data ---------- */
 async function load(first) {
-  if (busy) return; busy = true;
-  setStatus("busy", "Loading"); $("content").classList.add("loading");
+  if (busy) return; busy = true; live("busy"); $("content").classList.add("loading");
   try {
     const res = await fetch(`/api/admin/stats${days ? `?days=${days}` : ""}`, { headers: { Authorization: `Bearer ${token()}` } });
     if (res.status === 401) return lock("That token isn't right.");
     const data = await res.json().catch(() => ({}));
     if (!res.ok) { if (first) return lock(data.detail || res.statusText); throw new Error(data.detail || res.statusText); }
-    $("login").hidden = true; $("dash").hidden = false; $("signout").hidden = false;
-    last = data; render(data); setStatus("", "Live");
+    $("login").hidden = true; $("dash").hidden = false; ["signout", "refreshBtn", "searchBox"].forEach((id) => ($(id).hidden = false));
+    last = data; render(data); live("");
     $("updated").textContent = "Updated " + new Date().toLocaleTimeString();
     schedule();
-  } catch (e) { setStatus("bad", "Error"); $("updated").textContent = "Couldn't refresh: " + e.message; }
+  } catch (e) { live("bad"); $("updated").textContent = "Couldn't refresh: " + e.message; }
   finally { busy = false; $("content").classList.remove("loading"); }
 }
 function schedule() { clearInterval(timer); if ($("auto").checked) timer = setInterval(() => load(false), 60000); }
 $("auto").addEventListener("change", schedule);
-$("more").addEventListener("click", () => { showAll = !showAll; if (last) render(last); });
-$("refresh").addEventListener("click", () => load(false));
+$("refreshBtn").addEventListener("click", () => load(false));
+$("more").addEventListener("click", () => { showAll = !showAll; if (last) renderTable(last); });
+$("q").addEventListener("input", () => { if (last) renderTable(last); });
 document.querySelectorAll(".seg button").forEach((b) => b.addEventListener("click", () => {
   document.querySelectorAll(".seg button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
   days = b.dataset.days ? Number(b.dataset.days) : null; load(false);
 }));
+const rail = [...document.querySelectorAll(".rail a[href^='#']")];
+rail.forEach((a) => a.addEventListener("click", () => { rail.forEach((x) => x.classList.toggle("on", x === a)); }));
 
 /* ---------- tooltip ---------- */
 const tip = $("tip");
-function showTip(evt, title, rows) {
+function showTip(x, y, title, rows) {
   tip.replaceChildren();
   const t = document.createElement("div"); t.className = "t"; t.textContent = title; tip.append(t);
   for (const [label, value, color] of rows) {
@@ -268,64 +376,129 @@ function showTip(evt, title, rows) {
     tip.append(r);
   }
   tip.style.display = "block";
-  const box = evt.target.getBoundingClientRect ? evt.target.getBoundingClientRect() : null;
-  const x = evt.clientX ?? (box.left + box.width / 2), y = evt.clientY ?? box.top;
-  const w = tip.offsetWidth;
-  tip.style.left = Math.min(window.innerWidth - w - 12, x + 14) + "px";
+  tip.style.left = Math.min(window.innerWidth - tip.offsetWidth - 12, x + 14) + "px";
   tip.style.top = Math.max(8, y - tip.offsetHeight - 12) + "px";
 }
 const hideTip = () => (tip.style.display = "none");
+function hoverable(node, title, rows) {
+  node.addEventListener("pointermove", (e) => showTip(e.clientX, e.clientY, title, rows()));
+  node.addEventListener("pointerleave", hideTip);
+  node.addEventListener("focus", () => { const b = node.getBoundingClientRect(); showTip(b.left + b.width / 2, b.top + 8, title, rows()); });
+  node.addEventListener("blur", hideTip);
+}
 
 /* ---------- svg helpers ---------- */
 function el(name, attrs = {}, parent) {
-  const n = document.createElementNS(SVG, name);
+  const n = document.createElementNS(SVGNS, name);
   for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, v);
   if (parent) parent.append(n);
   return n;
 }
-function topRounded(x, y, w, h, r) {   // a bar with rounded data-end, square on the baseline
+function niceMax(v) { if (v <= 20) return Math.max(4, Math.ceil(v / 4) * 4); const p = 10 ** Math.floor(Math.log10(v)); const m = v / p; return (m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
+function topRounded(x, y, w, h, r) {
   if (h <= 0) return "";
   r = Math.min(r, w / 2, h);
   return `M${x},${y + h}V${y + r}Q${x},${y} ${x + r},${y}H${x + w - r}Q${x + w},${y} ${x + w},${y + r}V${y + h}Z`;
 }
-function niceMax(v) { if (v <= 20) return Math.max(4, Math.ceil(v / 4) * 4);   // whole-number ticks for small counts
-   const p = 10 ** Math.floor(Math.log10(v)); const m = v / p; return (m <= 2 ? 2 : m <= 5 ? 5 : 10) * p; }
 
-/* Grouped / single column chart. series: [{key,label,color}] */
-function columns(container, rows, { series, x, xLabel, title, height = 240, every = 1 }) {
+/* Line chart with crosshair: one shared y-axis (both series are counts) */
+function lines(container, rows, series, xLabel) {
   container.replaceChildren();
-  const W = 720, H = height, m = { t: 10, r: 6, b: 28, l: 34 };
-  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": title }, container);
+  const W = 720, H = 230, m = { t: 12, r: 10, b: 26, l: 32 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": "Runs and visitors per day" }, container);
   const max = niceMax(Math.max(1, ...rows.flatMap((r) => series.map((s) => r[s.key]))));
   const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const X = (i) => m.l + (rows.length === 1 ? pw / 2 : (pw * i) / (rows.length - 1));
+  const Y = (v) => m.t + ph - (v / max) * ph;
   for (let i = 0; i <= 4; i++) {
-    const v = (max / 4) * i, y = m.t + ph - (v / max) * ph;
-    el("line", { x1: m.l, x2: W - m.r, y1: y, y2: y, stroke: i ? "#E3D9C4" : "#1B1B1F", "stroke-width": i ? 1 : 2 }, svg);
-    const t = el("text", { x: m.l - 6, y: y + 4, "text-anchor": "end" }, svg); t.textContent = fmt(v);
+    const v = (max / 4) * i;
+    el("line", { x1: m.l, x2: W - m.r, y1: Y(v), y2: Y(v), stroke: C.grid, "stroke-width": 1 }, svg);
+    el("text", { x: m.l - 8, y: Y(v) + 4, "text-anchor": "end" }, svg).textContent = fmt(v);
   }
-  const band = pw / rows.length, gap = 2, inner = Math.max(2, band * 0.72), bw = Math.max(1.5, (inner - gap * (series.length - 1)) / series.length);
-  rows.forEach((row, i) => {
-    const x0 = m.l + band * i + (band - inner) / 2;
+  const every = Math.ceil(rows.length / 8);
+  rows.forEach((r, i) => { if ((rows.length - 1 - i) % every === 0) el("text", { x: X(i), y: H - 6, "text-anchor": "middle" }, svg).textContent = xLabel(r, true); });
+  const first = series[0];
+  el("path", { d: `M${X(0)},${Y(0)} ` + rows.map((r, i) => `L${X(i)},${Y(r[first.key])}`).join(" ") + ` L${X(rows.length - 1)},${Y(0)}Z`, fill: "url(#areaBlue)" }, svg);
+  for (const s of series) {
+    el("path", { d: rows.map((r, i) => `${i ? "L" : "M"}${X(i)},${Y(r[s.key])}`).join(" "), fill: "none", stroke: s.color, "stroke-width": 2, "stroke-linejoin": "round", "stroke-linecap": "round" }, svg);
+  }
+  const cross = el("line", { y1: m.t, y2: m.t + ph, stroke: "#1B1B1F", "stroke-width": 1, "stroke-dasharray": "3 3", opacity: 0 }, svg);
+  const dots = series.map((s) => el("circle", { r: 5, fill: s.color, stroke: "#FFFCF6", "stroke-width": 2, opacity: 0 }, svg));
+  const hit = el("rect", { class: "hit", x: m.l, y: m.t, width: pw, height: ph, tabindex: 0, "aria-label": "Daily values; use arrow keys" }, svg);
+  let cur = rows.length - 1;
+  const show = (i, cx, cy) => {
+    cur = i; const r = rows[i];
+    cross.setAttribute("x1", X(i)); cross.setAttribute("x2", X(i)); cross.setAttribute("opacity", .35);
+    series.forEach((s, j) => { dots[j].setAttribute("cx", X(i)); dots[j].setAttribute("cy", Y(r[s.key])); dots[j].setAttribute("opacity", 1); });
+    showTip(cx, cy, xLabel(r), series.map((s) => [s.label, fmt(r[s.key]), s.color]).concat([["briefs delivered", fmt(r.completed), null]]));
+  };
+  const clear = () => { cross.setAttribute("opacity", 0); dots.forEach((d) => d.setAttribute("opacity", 0)); hideTip(); };
+  hit.addEventListener("pointermove", (e) => {
+    const b = svg.getBoundingClientRect(); const px = ((e.clientX - b.left) / b.width) * W;
+    const i = Math.max(0, Math.min(rows.length - 1, Math.round(((px - m.l) / pw) * (rows.length - 1))));
+    show(i, e.clientX, e.clientY);
+  });
+  hit.addEventListener("pointerleave", clear);
+  hit.addEventListener("blur", clear);
+  hit.addEventListener("keydown", (e) => {
+    if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+    e.preventDefault(); const i = Math.max(0, Math.min(rows.length - 1, cur + (e.key === "ArrowRight" ? 1 : -1)));
+    const b = svg.getBoundingClientRect(); show(i, b.left + (X(i) / W) * b.width, b.top + 20);
+  });
+  hit.addEventListener("focus", () => { const b = svg.getBoundingClientRect(); show(cur, b.left + (X(cur) / W) * b.width, b.top + 20); });
+}
+
+/* Small column chart (runs by hour) */
+function columns(container, rows, key, xLabel, tipTitle) {
+  container.replaceChildren();
+  const W = 420, H = 140, m = { t: 6, r: 2, b: 20, l: 2 };
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, class: "chart", role: "img", "aria-label": "Runs by hour of day" }, container);
+  const max = Math.max(1, ...rows.map((r) => r[key])), pw = W - m.l - m.r, ph = H - m.t - m.b, band = pw / rows.length, bw = Math.max(2, band - 4);
+  el("line", { x1: m.l, x2: W - m.r, y1: m.t + ph, y2: m.t + ph, stroke: C.grid, "stroke-width": 1.5 }, svg);
+  rows.forEach((r, i) => {
+    const h = (r[key] / max) * ph, x = m.l + band * i + (band - bw) / 2;
     const g = el("g", {}, svg);
-    const hit = el("rect", { class: "hit", x: m.l + band * i, y: m.t, width: band, height: ph, tabindex: 0,
-      "aria-label": `${xLabel(row)}: ` + series.map((s) => `${s.label} ${row[s.key]}`).join(", ") }, g);
-    series.forEach((s, j) => {
-      const h = (row[s.key] / max) * ph;
-      el("path", { class: "bar", d: topRounded(x0 + j * (bw + gap), m.t + ph - h, bw, h, 4), fill: s.color }, g);
-    });
-    const tipRows = () => series.map((s) => [s.label, fmt(row[s.key]), series.length > 1 ? s.color : null]);
-    hit.addEventListener("pointermove", (e) => showTip(e, xLabel(row), tipRows()));
-    hit.addEventListener("pointerleave", hideTip);
-    hit.addEventListener("focus", (e) => { const b = hit.getBoundingClientRect(); showTip({ clientX: b.left + b.width / 2, clientY: b.top + 30, target: hit }, xLabel(row), tipRows()); });
-    hit.addEventListener("blur", hideTip);
-    if ((rows.length - 1 - i) % every === 0) {   // anchor labels on the latest bar so they never collide
-      const t = el("text", { x: m.l + band * i + band / 2, y: H - 8, "text-anchor": "middle" }, svg); t.textContent = x(row);
-    }
+    el("rect", { x: m.l + band * i, y: m.t, width: band, height: ph, rx: 3, fill: C.track, opacity: .55 }, g);
+    if (h > 0) el("path", { class: "bar", d: topRounded(x, m.t + ph - h, bw, h, 3), fill: C.runs }, g);
+    const hit = el("rect", { class: "hit", x: m.l + band * i, y: m.t, width: band, height: ph, tabindex: 0, "aria-label": `${tipTitle(r)}: ${r[key]} runs` }, g);
+    hoverable(hit, tipTitle(r), () => [["runs", fmt(r[key]), null]]);
+    if (i % 6 === 0) el("text", { x: m.l + band * i + band / 2, y: H - 4, "text-anchor": "middle" }, svg).textContent = xLabel(r);
   });
 }
 
-/* Horizontal bar list (HTML). color can be a function of the row. */
-function hbars(container, rows, { color = () => "#2D5BD7", total, suffix = "" } = {}) {
+/* Sparklines for the KPI cards (decorative: the number beside them carries the value) */
+function sparkBars(values, color) {
+  const svg = el("svg", { viewBox: "0 0 92 44", class: "spark", "aria-hidden": "true" });
+  const v = values.slice(-7), max = Math.max(1, ...v), bw = 6, gap = (92 - v.length * bw) / Math.max(1, v.length - 1);
+  v.forEach((n, i) => {
+    const h = Math.max(3, (n / max) * 40), x = i * (bw + gap);
+    el("path", { d: topRounded(x, 44 - h, bw, h, 3), fill: i === v.length - 1 ? color : "#C9CEE6" }, svg);
+  });
+  return svg;
+}
+function sparkLine(values, color) {
+  const svg = el("svg", { viewBox: "0 0 92 44", class: "spark", "aria-hidden": "true" });
+  const v = values.slice(-14), max = Math.max(1, ...v);
+  const pts = v.map((n, i) => [v.length === 1 ? 46 : (i * 92) / (v.length - 1), 40 - (n / max) * 34]);
+  el("path", { d: pts.map((p, i) => `${i ? "L" : "M"}${p[0]},${p[1]}`).join(" "), fill: "none", stroke: color, "stroke-width": 2.2, "stroke-linecap": "round", "stroke-linejoin": "round" }, svg);
+  return svg;
+}
+
+/* Semicircle gauge */
+function gauge(container, value) {
+  container.replaceChildren();
+  const svg = el("svg", { viewBox: "0 0 220 128", class: "chart", role: "img", "aria-label": `Completion ${value == null ? "no data" : Math.round(value * 100) + "%"}` }, container);
+  const cx = 110, cy = 112, r = 86, sw = 26;
+  const arc = (a0, a1) => { const p = (a) => [cx + r * Math.cos(Math.PI * (1 - a)), cy - r * Math.sin(Math.PI * (1 - a))];
+    const [x0, y0] = p(a0), [x1, y1] = p(a1); return `M${x0},${y0} A${r},${r} 0 0 1 ${x1},${y1}`; };
+  el("path", { d: arc(0, 1), stroke: C.track, "stroke-width": sw, fill: "none", "stroke-linecap": "round" }, svg);
+  if (value) el("path", { d: arc(0, Math.max(0.01, Math.min(1, value))), stroke: "url(#gaugeGrad)", "stroke-width": sw, fill: "none", "stroke-linecap": "round" }, svg);
+  const t = el("text", { x: cx, y: cy - 6, "text-anchor": "middle", style: "font: 700 28px 'Space Grotesk'; fill: #1B1B1F" }, svg);
+  t.textContent = value == null ? "–" : Math.round(value * 100) + "%";
+}
+
+/* Horizontal bar list */
+function hbars(container, rows, { color = () => C.runs, total, suffix = "" } = {}) {
   container.replaceChildren();
   if (!rows.length || rows.every((r) => !r.count)) { const p = document.createElement("div"); p.className = "empty"; p.textContent = "No data in this range yet."; container.append(p); return; }
   const max = Math.max(...rows.map((r) => r.count), 1);
@@ -334,14 +507,10 @@ function hbars(container, rows, { color = () => "#2D5BD7", total, suffix = "" } 
     const lbl = document.createElement("div"); lbl.className = "lbl"; lbl.textContent = r.label; lbl.title = r.label;
     const num = document.createElement("div"); num.className = "num"; num.textContent = fmt(r.count);
     const track = document.createElement("div"); track.className = "track";
-    const fill = document.createElement("div"); fill.className = "fill" + (r.count ? "" : " zero");
-    fill.style.width = (r.count / max) * 100 + "%"; fill.style.background = color(r); track.append(fill);
-    row.append(lbl, num, track);
-    const share = total ? ` · ${Math.round((r.count / total) * 100)}%${suffix}` : "";
-    const show = (e) => showTip(e, r.label, [["", fmt(r.count) + share, null]]);
-    row.addEventListener("pointermove", show); row.addEventListener("pointerleave", hideTip);
-    row.addEventListener("focus", (e) => { const b = row.getBoundingClientRect(); show({ clientX: b.right - 60, clientY: b.top + 10, target: row }); });
-    row.addEventListener("blur", hideTip);
+    const fill = document.createElement("div"); fill.className = "fill"; fill.style.width = (r.count / max) * 100 + "%"; fill.style.background = color(r);
+    track.append(fill); row.append(lbl, num, track);
+    const share = total ? `${Math.round((r.count / total) * 100)}%${suffix}` : "";
+    hoverable(row, r.label, () => [[share, fmt(r.count), null]]);
     container.append(row);
   }
 }
@@ -349,61 +518,110 @@ function hbars(container, rows, { color = () => "#2D5BD7", total, suffix = "" } 
 /* ---------- render ---------- */
 const secs = (s) => s == null ? "–" : s < 60 ? `${Math.round(s)} s` : `${Math.floor(s / 60)} m ${Math.round(s % 60)} s`;
 const pct = (v) => v == null ? "–" : Math.round(v * 100) + "%";
-const shortDay = (d) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const dayName = (d, short) => new Date(d + "T00:00:00Z").toLocaleDateString("en-GB", short ? { day: "numeric", month: "short", timeZone: "UTC" } : { weekday: "short", day: "numeric", month: "short", timeZone: "UTC" });
 const when = (iso) => iso ? new Date(iso).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: "UTC" }) : "–";
+const ago = (iso) => { if (!iso) return ""; const m = Math.round((Date.now() - new Date(iso)) / 60000);
+  return m < 1 ? "just now" : m < 60 ? `${m} min ago` : m < 1440 ? `${Math.round(m / 60)} h ago` : `${Math.round(m / 1440)} d ago`; };
+function deltaPill(cur, prev) {
+  if (!prev && !cur) return `<span class="delta flat">no change</span>`;
+  if (!prev) return `<span class="delta up">new</span>`;
+  const d = Math.round(((cur - prev) / prev) * 100);
+  return `<span class="delta ${d > 0 ? "up" : d < 0 ? "down" : "flat"}">${d > 0 ? "+" : ""}${d}%</span>`;
+}
+
+function kpi(icon, label, value, sub, spark) {
+  const card = document.createElement("section"); card.className = "card kpi";
+  card.innerHTML = `<div class="ico"><svg width="22" height="22"><use href="#${icon}"/></svg></div>
+    <div class="txt"><div class="k">${esc(label)}</div><div class="v">${esc(value)}</div><div class="s">${esc(sub)}</div></div>`;
+  if (spark) card.append(spark);
+  return card;
+}
 
 function render(d) {
-  const k = d.kpis;
+  const k = d.kpis, daily = d.daily;
+  const half = Math.floor(daily.length / 2);
+  const sum = (arr, key) => arr.reduce((a, r) => a + r[key], 0);
+  const cur = daily.slice(half), prev = daily.slice(0, half);
+
+  // KPI row
   const capPct = k.daily_limit ? Math.min(100, (k.runs_today / k.daily_limit) * 100) : 0;
-  const tiles = [
-    ["Visitors", fmt(k.visitors), `${fmt(k.returning_visitors)} came back on another day`],
-    ["Page views", fmt(k.page_views), "loads of the main page"],
-    ["Runs started", fmt(k.runs), `by ${fmt(k.users_who_ran)} visitor${k.users_who_ran === 1 ? "" : "s"}`],
-    ["Briefs delivered", fmt(k.completed), `${pct(k.completion_rate)} of runs started`],
-    ["Left at a pause", fmt(k.abandoned), "never answered the questions or the plan"],
-    ["Errors", fmt(k.errors), "runs that ended in an error"],
-    ["Median agent time", secs(k.median_agent_seconds), `compute only, excludes time spent waiting on the user · avg ${k.avg_relevant_postings ?? "–"} relevant postings`],
-  ];
-  const cap = k.daily_limit
-    ? `<div class="kpi"><div class="k">Today vs daily cap</div><div class="v">${fmt(k.runs_today)}<span style="font-size:16px"> / ${fmt(k.daily_limit)}</span></div>
-       <div class="meter ${capPct >= 80 ? "hot" : ""}"><div style="width:${capPct}%"></div></div><div class="s">resets 00:00 UTC</div></div>`
-    : `<div class="kpi"><div class="k">Daily cap</div><div class="v">Off</div><div class="s">DAILY_RUN_LIMIT = 0</div></div>`;
-  $("kpis").innerHTML = tiles.map(([kk, v, s]) => `<div class="kpi"><div class="k">${esc(kk)}</div><div class="v">${esc(v)}</div><div class="s">${esc(s)}</div></div>`).join("") + cap;
+  const hero = document.createElement("section");
+  hero.className = "card kpi hero" + (capPct >= 80 ? " hot" : "");
+  hero.innerHTML = `<div class="txt"><div class="k">Runs today</div>
+    <div class="v">${fmt(k.runs_today)}${k.daily_limit ? `<span style="font-size:15px;font-weight:500"> / ${fmt(k.daily_limit)} cap</span>` : ""}</div>
+    ${k.daily_limit ? `<div class="bar"><div style="width:${capPct}%"></div></div><div class="s" style="margin-top:6px">resets 00:00 UTC</div>` : `<div class="s">no daily cap set</div>`}</div>`;
+  hero.append(sparkLine(daily.map((r) => r.runs), "#FFF8EC"));
+  $("kpis").replaceChildren(
+    kpi("i-users", "Visitors", fmt(k.visitors), `${fmt(k.returning_visitors)} returned · ${fmt(k.page_views)} views`, sparkBars(daily.map((r) => r.visitors), C.navy)),
+    kpi("i-play", "Runs started", fmt(k.runs), `by ${fmt(k.users_who_ran)} visitor${k.users_who_ran === 1 ? "" : "s"}`, sparkLine(daily.map((r) => r.runs), C.runs)),
+    kpi("i-doc", "Briefs delivered", fmt(k.completed), `avg ${k.avg_relevant_postings ?? "–"} relevant postings`, sparkBars(daily.map((r) => r.completed), C.navy)),
+    hero);
 
-  const series = [{ key: "runs", label: "Runs", color: COLORS.runs }, { key: "visitors", label: "Visitors", color: COLORS.visitors }];
-  $("dailyLegend").innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${s.label}</span>`).join("");
-  columns($("daily"), d.daily, { series, x: (r) => shortDay(r.day), xLabel: (r) => shortDay(r.day), title: "Runs and visitors per day",
-    every: Math.ceil(d.daily.length / 8) });
-  $("dailyTable").innerHTML = `<table><thead><tr><th>Day</th><th>Visitors</th><th>Runs</th><th>Completed</th></tr></thead><tbody>${
-    d.daily.slice().reverse().map((r) => `<tr><td>${esc(shortDay(r.day))}</td><td class="num">${r.visitors}</td><td class="num">${r.runs}</td><td class="num">${r.completed}</td></tr>`).join("")}</tbody></table>`;
+  // Activity card
+  const rate = k.completion_rate;
+  $("track").className = "ontrack" + (rate != null && rate < 0.5 ? " off" : "");
+  $("track").innerHTML = rate == null ? "" : `<svg width="14" height="14" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.5 12.5 3 3 6-6.5" stroke="#fff" stroke-width="2.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>${rate >= 0.5 ? "On track" : "Needs attention"}`;
+  const series = [{ key: "runs", label: "runs", color: C.runs }, { key: "visitors", label: "visitors", color: C.visitors }];
+  $("legend").innerHTML = series.map((s) => `<span><i style="background:${s.color}"></i>${s.label[0].toUpperCase() + s.label.slice(1)}</span>`).join("");
+  const label = daily.length > 1 ? `vs previous ${half} day${half === 1 ? "" : "s"}` : "";
+  $("chips").innerHTML = [
+    ["Visitors", fmt(sum(cur, "visitors")), deltaPill(sum(cur, "visitors"), sum(prev, "visitors"))],
+    ["Runs", fmt(sum(cur, "runs")), deltaPill(sum(cur, "runs"), sum(prev, "runs"))],
+    ["Briefs", fmt(sum(cur, "completed")), deltaPill(sum(cur, "completed"), sum(prev, "completed"))],
+  ].map(([kk, v, p]) => `<div class="chip"><div class="k">${kk}, latest ${daily.length - half} day${daily.length - half === 1 ? "" : "s"}</div><div class="v">${v} ${daily.length > 1 ? p : ""}</div></div>`).join("")
+    + (label ? `<div class="hint" style="align-self:end">change ${esc(label)}</div>` : "");
+  lines($("daily"), daily, series, (r, short) => dayName(r.day, short));
+  $("dailyTable").innerHTML = `<table><thead><tr><th>Day</th><th style="text-align:right">Visitors</th><th style="text-align:right">Runs</th><th style="text-align:right">Briefs</th></tr></thead><tbody>${
+    daily.slice().reverse().map((r) => `<tr><td>${esc(dayName(r.day))}</td><td class="num">${r.visitors}</td><td class="num">${r.runs}</td><td class="num">${r.completed}</td></tr>`).join("")}</tbody></table>`;
 
-  hbars($("funnel"), d.funnel, { total: d.funnel[0].count, suffix: " of runs" });
-  columns($("hours"), d.hours, { series: [{ key: "runs", label: "Runs", color: COLORS.runs }], x: (r) => String(r.hour).padStart(2, "0"),
-    xLabel: (r) => `${String(r.hour).padStart(2, "0")}:00–${String(r.hour).padStart(2, "0")}:59 UTC`, title: "Runs by hour of day", height: 200, every: 3 });
-  const oc = { Favourable: "#2F9E62", Competitive: "#E99A2C", "Hard to fill": "#E8584F" };
-  hbars($("outlooks"), d.outlooks, { color: (r) => oc[r.label], total: d.outlooks.reduce((a, r) => a + r.count, 0), suffix: " of briefs" });
-  const nRuns = d.kpis.runs;
-  hbars($("roles"), d.top_roles, { total: nRuns, suffix: " of runs" });
-  hbars($("locations"), d.top_locations, { total: nRuns, suffix: " of runs" });
-  hbars($("countries"), d.top_countries, { total: nRuns, suffix: " of runs" });
+  // Gauge + health
+  gauge($("gauge"), rate);
+  $("gaugeNote").textContent = k.runs ? `${fmt(k.completed)} of ${fmt(k.runs)} runs finished · ${fmt(k.abandoned)} left at a pause` : "No runs in this range yet";
+  $("healthSub").textContent = k.runs ? `${fmt(k.errors)} error${k.errors === 1 ? "" : "s"} in ${fmt(k.runs)} runs` : "Waiting for the first run";
+  $("trio").innerHTML = [["Median time", secs(k.median_agent_seconds)], ["Errors", fmt(k.errors)], ["Left at pause", fmt(k.abandoned)]]
+    .map(([kk, v]) => `<div><div class="k">${kk}</div><div class="v">${esc(v)}</div></div>`).join("");
 
-  const rows = showAll ? d.recent : d.recent.slice(0, 15);
-  $("recentMeta").textContent = d.recent.length ? `showing ${rows.length} of the latest ${d.recent.length}` : "";
-  $("more").hidden = d.recent.length <= 15; $("more").textContent = showAll ? "Show fewer" : "Show all";
+  // Journey, feed, outlook, hours
+  hbars($("funnel"), d.funnel, { total: d.funnel[0].count, suffix: " of runs", color: (r) => r.label === "Brief delivered" ? C.navy : C.runs });
+  const feed = d.recent.slice(0, 5);
+  $("feed").innerHTML = feed.length ? feed.map((r) => {
+    const st = r.status === "needs_input" ? `waiting: ${r.waiting_for === "clarify" ? "questions" : "plan"}` : r.status;
+    const stripe = r.status === "done" ? C.navy : r.status === "error" ? C.visitors : "#E99A2C";
+    return `<div class="it"><span class="stripe" style="background:${stripe}"></span>
+      <div style="min-width:0"><div class="t" title="${esc(r.request)}">${esc(r.request)}</div><div class="w">${esc(ago(r.started_at))}${r.outlook ? " · " + esc(r.outlook) : ""}</div></div>
+      <span class="pill p-${esc(r.status)}">${esc(st)}</span></div>`;
+  }).join("") : `<div class="empty">No runs in this range yet.</div>`;
+  hbars($("outlooks"), d.outlooks, { color: (r) => OUTLOOK[r.label], total: d.outlooks.reduce((a, r) => a + r.count, 0), suffix: " of briefs" });
+  columns($("hours"), d.hours, "runs", (r) => String(r.hour).padStart(2, "0"), (r) => `${String(r.hour).padStart(2, "0")}:00–${String(r.hour).padStart(2, "0")}:59 UTC`);
+
+  // Searches
+  hbars($("roles"), d.top_roles, { total: k.runs, suffix: " of runs" });
+  hbars($("locations"), d.top_locations, { total: k.runs, suffix: " of runs" });
+  hbars($("countries"), d.top_countries, { total: k.runs, suffix: " of runs" });
+  renderTable(d);
+}
+
+function renderTable(d) {
+  const q = $("q").value.trim().toLowerCase();
+  const match = (r) => !q || [r.request, r.role, r.location, r.country, r.status, r.outlook].some((v) => String(v ?? "").toLowerCase().includes(q));
+  const all = d.recent.filter(match);
+  const rows = showAll || q ? all : all.slice(0, 12);
+  $("recentMeta").textContent = q ? `${all.length} match${all.length === 1 ? "" : "es"} for “${$("q").value.trim()}”` : d.recent.length ? `showing ${rows.length} of the latest ${d.recent.length}` : "";
+  $("more").hidden = q || all.length <= 12; $("more").textContent = showAll ? "Show fewer" : "Show all";
   $("recent").innerHTML = rows.length ? rows.map((r) => {
     const status = r.status === "needs_input" ? `waiting: ${r.waiting_for === "clarify" ? "questions" : "plan"}` : r.status;
     const parsed = r.role ? `${esc(r.role)}<div class="small">${esc(r.location || "whole country")}${r.country ? " · " + esc(r.country) : ""}</div>` : "–";
-    return `<tr><td class="num">${esc(when(r.started_at))}</td>
+    return `<tr><td>${esc(when(r.started_at))}</td>
       <td>${esc(r.request)}${r.error ? `<div class="small">error: ${esc(r.error)}</div>` : ""}</td>
       <td>${parsed}</td>
-      <td><span class="tag t-${esc(r.status)}">${esc(status)}</span></td>
-      <td class="num">${r.questions_asked ?? 0}</td>
+      <td><span class="pill p-${esc(r.status)}">${esc(status)}</span></td>
+      <td class="num" style="text-align:left">${r.questions_asked ?? 0}</td>
       <td>${r.plan_edited == null ? "–" : r.plan_edited ? "edited" : "approved"}</td>
       <td class="num">${r.relevant_postings ?? "–"}${r.retries ? `<div class="small">${r.retries} broaden</div>` : ""}</td>
-      <td>${r.outlook ? `<span class="tag t-${esc(r.outlook.replace(/ /g, "-"))}">${esc(r.outlook)}</span>` : "–"}</td>
+      <td>${r.outlook ? `<span class="pill p-${esc(r.outlook.replace(/ /g, "-"))}">${esc(r.outlook)}</span>` : "–"}</td>
       <td class="num">${esc(secs(r.agent_seconds))}</td>
-      <td class="num" title="${esc(r.user_id)}">${esc((r.user_id || "").slice(0, 6))}</td></tr>`;
-  }).join("") : `<tr><td colspan="10" class="empty">No runs in this range yet.</td></tr>`;
+      <td class="num" title="${esc(r.user_id)}"><span class="meta">${esc((r.user_id || "").slice(0, 6))}</span></td></tr>`;
+  }).join("") : `<tr><td colspan="10" class="empty">${q ? "No runs match that search." : "No runs in this range yet."}</td></tr>`;
 }
 
 /* ---------- boot ---------- */
